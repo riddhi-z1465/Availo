@@ -1,19 +1,20 @@
-const STATIC_CACHE='availo-static-v3';
-const DYNAMIC_CACHE='availo-dynamic-v3';
+const STATIC_CACHE='availo-static-v4';
+const DYNAMIC_CACHE='availo-dynamic-v4';
+// Use relative asset keys so the worker works under subpaths (e.g., GitHub Pages project sites)
 const ASSETS=[
-  '/',
-  '/index.html',
-  '/signin.html',
-  '/offline.html',
-  '/styles.css',
-  '/js/app.js',
-  '/js/auth.js',
-  '/js/dsa.js',
-  '/js/firebase.js',
-  '/js/config.js',
-  '/assets/logo.svg',
-  '/assets/icons/icon-192.png',
-  '/assets/icons/icon-512.png'
+  './',
+  './index.html',
+  './signin.html',
+  './offline.html',
+  './styles.css',
+  './js/app.js',
+  './js/auth.js',
+  './js/dsa.js',
+  './js/firebase.js',
+  './js/config.js',
+  './assets/logo.svg',
+  './assets/icons/icon-192.png',
+  './assets/icons/icon-512.png'
 ];
 
 self.addEventListener('install',e=>{
@@ -31,16 +32,21 @@ self.addEventListener('fetch',e=>{
   if(e.request.method !== 'GET'){
     return; // Let non-GET pass through; we handle background sync for bookings separately
   }
-  if(ASSETS.includes(url.pathname)){
+  // Normalize pathname against the SW scope and origin, producing a './...' key
+  const scopePath = new URL(self.registration.scope).pathname; // e.g., '/repo/'
+  const key = url.origin === self.location.origin
+    ? ('./' + url.pathname.replace(scopePath,'').replace(/^$/,'index.html'))
+    : null;
+  if(key && ASSETS.includes('./' + key.replace(/^\.\//,''))){
     e.respondWith(caches.match(e.request).then(r=>r || fetch(e.request).then(res=>{
       const copy = res.clone(); caches.open(STATIC_CACHE).then(c=>c.put(e.request, copy)); return res;
-    })).catch(()=>caches.match('/offline.html')));
+    })).catch(()=>caches.match('./offline.html')));
     return;
   }
   // Network-first for dynamic data
   e.respondWith(fetch(e.request).then(res=>{
     const copy = res.clone(); caches.open(DYNAMIC_CACHE).then(c=>c.put(e.request, copy)); return res;
-  }).catch(()=>caches.match(e.request).then(r=> r || caches.match('/offline.html'))));
+  }).catch(()=>caches.match(e.request).then(r=> r || caches.match('./offline.html'))));
 });
 
 // Background sync for pending bookings using IndexedDB
@@ -107,5 +113,5 @@ self.addEventListener('sync', async (event)=>{
 
 self.addEventListener('push', e=>{
   const data = e.data ? e.data.json() : {title:'Availo', body:'New notification'};
-  e.waitUntil(self.registration.showNotification(data.title||'Availo', { body: data.body||'', icon:'/assets/logo.svg'}));
+  e.waitUntil(self.registration.showNotification(data.title||'Availo', { body: data.body||'', icon:'./assets/logo.svg'}));
 });

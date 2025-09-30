@@ -59,10 +59,10 @@ navLinks.addEventListener('click', (e)=>{
 const authBtn = document.getElementById('auth-btn');
 authBtn.addEventListener('click', async ()=>{
   if(authBtn.dataset.mode === 'profile'){
-    window.location.href = '/account.html';
+    window.location.href = './account.html';
     return;
   }
-  window.location.href = '/signin.html';
+  window.location.href = './signin.html';
 });
 
 // Reflect auth state in navbar
@@ -306,7 +306,7 @@ bookBtn.addEventListener('click', async ()=>{
 // Register service worker
 if('serviceWorker' in navigator){
   window.addEventListener('load', ()=>{
-    navigator.serviceWorker.register('/sw.js');
+    navigator.serviceWorker.register('./sw.js');
   })
 }
 

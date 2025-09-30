@@ -27,7 +27,7 @@ form.addEventListener('submit', async (e)=>{
   form.querySelector('#email-signin').disabled = true;
   try{
     await signInWithEmail(email, pass);
-    window.location.href = '/index.html';
+    window.location.href = './index.html';
   }catch(err){
     const code = err?.code || '';
     if(code.includes('auth/user-not-found')) showError('No account found. Use Create account.');
@@ -47,7 +47,7 @@ signupBtn.addEventListener('click', async ()=>{
   signupBtn.disabled = true;
   try{
     await signUpWithEmail(email, pass);
-    window.location.href = '/index.html';
+    window.location.href = './index.html';
   }catch(err){
     const code = err?.code || '';
     if(code.includes('auth/email-already-in-use')) showError('Email already in use. Try signing in instead.');
@@ -61,7 +61,7 @@ googleBtn.addEventListener('click', async ()=>{
   clearError();
   try{
     await signInWithGoogle();
-    window.location.href = '/index.html';
+    window.location.href = './index.html';
   }catch(err){
     showError(err?.message || 'Google sign-in failed');
   }

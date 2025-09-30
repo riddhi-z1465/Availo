@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Account — Availo</title>
-  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="./styles.css" />
   <meta name="theme-color" content="#0b0b0d" />
   <!-- Firebase SDKs -->
   <script defer src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
@@ -14,8 +14,8 @@
 <body>
   <header class="navbar">
     <div class="brand">
-      <a href="/index.html" style="display:flex;align-items:center;gap:10px;color:inherit">
-        <img src="/assets/logo.svg" alt="Availo" />
+      <a href="./index.html" style="display:flex;align-items:center;gap:10px;color:inherit">
+        <img src="./assets/logo.svg" alt="Availo" />
         <span>Availo</span>
       </a>
     </div>
@@ -27,7 +27,7 @@
       <div id="acct-info" style="margin-top:10px"></div>
       <div style="display:flex;gap:10px;margin-top:14px">
         <button id="signout" class="btn btn-outline">Sign out</button>
-        <a class="btn btn-gold" href="/signin.html">Switch account</a>
+        <a class="btn btn-gold" href="./signin.html">Switch account</a>
       </div>
       <hr style="margin:16px 0;border-color:#23252b"/>
       <h3>Owner tools</h3>
@@ -48,7 +48,7 @@
 
     const info = document.getElementById('acct-info');
     onAuthState((user)=>{
-      if(!user){ info.innerHTML = '<div class="card">Not signed in. <a href="/signin.html">Sign in</a></div>'; return; }
+      if(!user){ info.innerHTML = '<div class="card">Not signed in. <a href="./signin.html">Sign in</a></div>'; return; }
       const name = user.displayName || '';
       const email = user.email || 'Anonymous';
       const header = name ? `${name} <small style="opacity:.8">(${email})</small>` : email;
@@ -56,9 +56,9 @@
     });
 
     document.getElementById('signout').addEventListener('click', async ()=>{
-      if(!firebaseEnabled){ window.location.href='/signin.html'; return; }
+      if(!firebaseEnabled){ window.location.href='./signin.html'; return; }
       await firebase.auth().signOut();
-      window.location.href = '/signin.html';
+      window.location.href = './signin.html';
     });
   </script>
 </body>
