@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Availo — Vehicle Sharing</title>
+  <meta name="theme-color" content="#0b0b0d" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/assets/logo.svg" type="image/svg+xml" />
+  <!-- Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+  <!-- Firebase SDKs (placeholders; fill in firebaseConfig in firebase.js) -->
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.5/firebase-messaging-compat.js"></script>
+
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Loading Screen -->
+  <div id="loader" class="loader">
+    <div class="spinner"></div>
+    <div class="logo-text">Availo</div>
+  </div>
+
+  <!-- Navbar -->
+  <header class="navbar">
+    <div class="brand">
+      <img src="/assets/logo.svg" alt="Availo" />
+      <span>Availo</span>
+    </div>
+    <button id="nav-toggle" class="nav-toggle">☰</button>
+    <nav>
+      <ul id="nav-links" class="nav-links">
+        <li><a href="#home" class="active">Home</a></li>
+        <li><a href="#find">Find Vehicles</a></li>
+        <li><a href="#map">Map</a></li>
+        <li><a href="#bookings">My Bookings</a></li>
+        <li><a href="#wallet">Wallet</a></li>
+        <li><a href="/account.html">Profile</a></li>
+        <li><a href="#notifications">Notifications</a></li>
+      </ul>
+    </nav>
+    <div class="role-switch">
+      <button id="role-user" class="btn btn-ghost active">User</button>
+      <button id="role-owner" class="btn btn-ghost">Owner</button>
+      <button id="auth-btn" class="btn btn-gold">Sign In</button>
+    </div>
+  </header>
+
+  <!-- Hero / Landing (inspired by provided layout) -->
+  <section id="home" class="hero">
+    <div class="hero-content">
+      <h1>Find a ride when you want at the right price</h1>
+      <p>With Availo, know your rate before you ride. Secure, verified vehicles near you — book in seconds.</p>
+      <div class="hero-cta">
+        <a href="#find" class="btn btn-gold">Find Vehicles</a>
+        <a href="#how" class="btn btn-outline">How it works</a>
+      </div>
+      <div class="store-badges">
+        <span class="badge">iOS</span>
+        <span class="badge">Android</span>
+        <span class="badge">PWA</span>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="device-card">
+        <div class="device-header">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        </div>
+        <div class="device-body">
+          <div class="device-list-item">
+            <div>
+              <strong>City Hatch</strong>
+              <small>2.1 km • ₹150/hr</small>
+            </div>
+            <button class="btn btn-mini">Book</button>
+          </div>
+          <div class="device-list-item">
+            <div>
+              <strong>E-Scooter</strong>
+              <small>0.8 km • ₹45/30m</small>
+            </div>
+            <button class="btn btn-mini">Book</button>
+          </div>
+          <div class="device-list-item">
+            <div>
+              <strong>City Sedan</strong>
+              <small>3.7 km • ₹220/hr</small>
+            </div>
+            <button class="btn btn-mini">Book</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How it works -->
+  <section id="how" class="how">
+    <h2>How Availo works</h2>
+    <div class="steps">
+      <div class="step">
+        <div class="icon">⬇️</div>
+        <h3>Sign up</h3>
+        <p>Create your account and verify your details.</p>
+      </div>
+      <div class="step">
+        <div class="icon">📍</div>
+        <h3>Set destination</h3>
+        <p>Choose pickup time and location.</p>
+      </div>
+      <div class="step">
+        <div class="icon">🚕</div>
+        <h3>Vehicle en route</h3>
+        <p>Track arrival in real-time on the map.</p>
+      </div>
+      <div class="step">
+        <div class="icon">⭐️</div>
+        <h3>Rate & repeat</h3>
+        <p>Leave feedback and book again anytime.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Finder / Map Section -->
+  <section id="find" class="finder">
+    <div class="controls">
+      <form id="search-form" class="search-form">
+        <input id="location-input" type="text" placeholder="Enter location" />
+        <input id="time-input" type="datetime-local" />
+        <select id="type-filter">
+          <option value="any">Any type</option>
+          <option value="car">Car</option>
+          <option value="bike">Bike</option>
+          <option value="scooter">Scooter</option>
+          <option value="ev">EV</option>
+        </select>
+        <select id="distance-filter">
+          <option value="1">≤ 1 km</option>
+          <option value="2" selected>≤ 2 km</option>
+          <option value="5">≤ 5 km</option>
+          <option value="10">≤ 10 km</option>
+        </select>
+        <select id="price-filter">
+          <option value="any">Any price</option>
+          <option value="low">Lowest</option>
+          <option value="mid">Mid</option>
+          <option value="high">Premium</option>
+        </select>
+        <button class="btn btn-gold" type="submit">Search</button>
+        <button id="locate-btn" class="btn btn-ghost" type="button">Use my location</button>
+      </form>
+      <div class="recommended" id="recommended">
+        <h3>Recommended rides</h3>
+        <div class="chips">
+          <button class="chip" data-reco="closest">Closest</button>
+          <button class="chip" data-reco="cheapest">Cheapest</button>
+          <button class="chip" data-reco="soon">Available soon</button>
+        </div>
+        <div id="recommendations" class="cards"></div>
+      </div>
+    </div>
+    <div class="map-summary">
+      <div id="map" class="map"></div>
+      <aside class="summary">
+        <h3>Booking summary</h3>
+        <div id="summary-content" class="summary-content">
+          <div class="empty">Select a vehicle to see details</div>
+        </div>
+        <button id="book-btn" class="btn btn-gold" disabled>Confirm Booking</button>
+        <div id="alt-slot" class="alt-slot"></div>
+      </aside>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div>© <span id="year"></span> Availo</div>
+    <div style="margin-top:8px">
+      <button id="install-btn" class="btn btn-outline">Install App</button>
+    </div>
+  </footer>
+
+  <script type="module" src="/js/app.js?v=5"></script>
+  <noscript>This app requires JavaScript enabled.</noscript>
+</body>
+</html>

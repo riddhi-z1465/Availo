@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign in — Availo</title>
+  <link rel="stylesheet" href="/styles.css" />
+  <meta name="theme-color" content="#0b0b0d" />
+  <!-- Firebase SDKs -->
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.5/firebase-messaging-compat.js"></script>
+</head>
+<body>
+  <header class="navbar">
+    <div class="brand">
+      <a href="/index.html" style="display:flex;align-items:center;gap:10px;color:inherit">
+        <img src="/assets/logo.svg" alt="Availo" />
+        <span>Availo</span>
+      </a>
+    </div>
+    <nav></nav>
+  </header>
+
+  <section class="hero" style="grid-template-columns:1fr;max-width:520px">
+    <div class="card" style="padding:22px;border-radius:18px;width:100%">
+      <h2 style="margin-top:0">Welcome back</h2>
+      <p style="color:var(--muted);margin-top:6px">Sign in to continue. New here? Use Create account.</p>
+
+      <form id="auth-form" class="search-form" style="flex-direction:column;gap:12px;margin-top:18px">
+        <input id="email" type="email" placeholder="Email" required />
+        <input id="password" type="password" placeholder="Password" minlength="6" required />
+        <button id="email-signin" class="btn btn-gold" type="submit">Sign in</button>
+        <button id="email-signup" class="btn btn-outline" type="button" src="account.html">Create account</button>
+      </form>
+
+      <div style="display:flex;align-items:center;gap:8px;margin:12px 0;color:var(--muted)">
+        <span style="flex:1;height:1px;background:#23252b"></span>
+        <span>or</span>
+        <span style="flex:1;height:1px;background:#23252b"></span>
+      </div>
+
+      <button id="google-btn" class="btn btn-ghost" style="width:100%">Continue with Google</button>
+
+      <div id="auth-error" style="color:var(--danger);margin-top:10px;display:none"></div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div>© <span id="year"></span> Availo</div>
+  </footer>
+
+  <script type="module" src="/js/auth.js"></script>
+</body>
+</html>
