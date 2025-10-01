@@ -4,6 +4,8 @@ const DYNAMIC_CACHE='availo-dynamic-v4';
 const ASSETS=[
   './',
   './index.html',
+  './find.html',
+  './owner-dashboard.html',
   './signin.html',
   './offline.html',
   './styles.css',

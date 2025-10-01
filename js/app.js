@@ -15,6 +15,21 @@ let mapReady = false;
 let mapReadyResolvers = [];
 function waitForMap(){ return mapReady ? Promise.resolve() : new Promise(r=>mapReadyResolvers.push(r)); }
 
+const statsParallax = document.getElementById('stats-parallax');
+if(statsParallax){
+  const maxShift = 12; // px
+  const onScroll2 = ()=>{
+    const rect = statsParallax.getBoundingClientRect();
+    const vh = Math.max(document.documentElement.clientHeight, window.innerHeight||0);
+    const mid = rect.top + rect.height/2;
+    const progress = 1 - Math.min(Math.max(mid / vh, 0), 1);
+    const y = Math.round((progress-0.5) * 2 * maxShift) / 1;
+    statsParallax.style.transform = `translate3d(0, ${y}px, 0)`;
+  };
+  onScroll2();
+  window.addEventListener('scroll', onScroll2, {passive:true});
+}
+
 // Loading screen handling
 window.addEventListener('load', ()=>{
   setTimeout(()=>{
@@ -27,24 +42,32 @@ document.addEventListener('DOMContentLoaded', ()=>{
   document.getElementById('year').textContent = new Date().getFullYear();
 });
 
-// Navbar role switching
+// Navbar role switching (optional dynamic nav)
 const roleUserBtn = document.getElementById('role-user');
 const roleOwnerBtn = document.getElementById('role-owner');
 const navLinks = document.getElementById('nav-links');
+const dynamicNav = navLinks?.dataset?.dynamic === '1';
 function renderNavByRole(){
+  if(!dynamicNav) return; // keep static nav on landing
   navLinks.innerHTML = '';
   const base = [
-    ['#home','Home'],['#find','Find Vehicles'],['#map','Map'],['#bookings','My Bookings'],['#wallet','Wallet'],['/account.html','Profile'],['#notifications','Notifications']
+    ['#home','Home'],
+    ['./find.html','Find Vehicles'],
+    ['#map','Map'],
+    ['#bookings','My Bookings'],
+    ['#wallet','Wallet'],
+    ['./account.html','Profile'],
+    ['#notifications','Notifications']
   ];
-  const owner = [ ['#owner-vehicles','My Vehicles'], ['#owner-add','Add Vehicle'] ];
+  const owner = [ ['./owner-dashboard.html','Dashboard'] ];
   const links = currentRole==='owner' ? [...base.slice(0,3), ...owner, ...base.slice(3)] : base;
   for(const [href,text] of links){
     const li=document.createElement('li');
     const a=document.createElement('a'); a.href=href; a.textContent=text; li.appendChild(a); navLinks.appendChild(li);
   }
 }
-roleUserBtn.addEventListener('click',()=>{ currentRole='user'; roleUserBtn.classList.add('active'); roleOwnerBtn.classList.remove('active'); renderNavByRole(); });
-roleOwnerBtn.addEventListener('click',()=>{ currentRole='owner'; roleOwnerBtn.classList.add('active'); roleUserBtn.classList.remove('active'); renderNavByRole(); });
+roleUserBtn?.addEventListener('click',()=>{ currentRole='user'; roleUserBtn.classList.add('active'); roleOwnerBtn.classList.remove('active'); renderNavByRole(); });
+roleOwnerBtn?.addEventListener('click',()=>{ currentRole='owner'; roleOwnerBtn.classList.add('active'); roleUserBtn.classList.remove('active'); renderNavByRole(); });
 renderNavByRole();
 
 // Hamburger toggle for mobile
@@ -123,7 +146,8 @@ async function initMap(){
   }
   mapReady = true; mapReadyResolvers.forEach(r=>r()); mapReadyResolvers=[];
 }
-initMap();
+const hasMapEl = !!document.getElementById('map');
+if(hasMapEl){ initMap(); }
 
 // Leaflet tile fallback chain
 function addLeafletTiles(){
@@ -236,16 +260,11 @@ async function loadVehicles(){
   vehicles = await fetchVehicles();
   renderMarkers(vehicles);
 }
-loadVehicles();
-
-subscribeVehicleUpdates(vs=>{
-  vehicles = vs;
-  renderMarkers(vehicles);
-});
+// Only auto-load on pages that include a map (see bottom for guarded call)
 
 // Search & recommendations
 const form = document.getElementById('search-form');
-form.addEventListener('submit', (e)=>{
+form?.addEventListener('submit', (e)=>{
   e.preventDefault();
   const maxKm = Number(document.getElementById('distance-filter').value);
   const type = document.getElementById('type-filter').value;
@@ -263,6 +282,7 @@ form.addEventListener('submit', (e)=>{
 
 function renderRecommendations(list){
   const root = document.getElementById('recommendations');
+  if(!root) return;
   root.innerHTML='';
   list.slice(0,6).forEach(v=>{
     const card = document.createElement('div');
@@ -290,7 +310,7 @@ Array.from(document.querySelectorAll('.chip')).forEach(ch=>{
 
 // Booking
 const bookBtn = document.getElementById('book-btn');
-bookBtn.addEventListener('click', async ()=>{
+bookBtn?.addEventListener('click', async ()=>{
   if(!selectedVehicle) return;
   const booking = {
     vehicleId: selectedVehicle.id,
@@ -336,15 +356,42 @@ if(locateBtn){
 }
 
 // Try to locate on load automatically (once)
-setTimeout(()=>{
-  if(!navigator.geolocation) return;
-  navigator.geolocation.getCurrentPosition(async pos=>{
-    const {latitude:lat, longitude:lng} = pos.coords;
-    await waitForMap();
-    centerTo(lat,lng);
-    const user = {lat, lng};
-    let list = nearestVehicles(user, vehicles, Number(document.getElementById('distance-filter').value));
-    renderMarkers(list);
-    renderRecommendations(list);
-  }, ()=>{}, {enableHighAccuracy:true, timeout:4000, maximumAge:2000});
-}, 1200);
+if(hasMapEl){
+  setTimeout(()=>{
+    if(!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(async pos=>{
+      const {latitude:lat, longitude:lng} = pos.coords;
+      await waitForMap();
+      centerTo(lat,lng);
+      const user = {lat, lng};
+      let list = nearestVehicles(user, vehicles, Number(document.getElementById('distance-filter')?.value || 2));
+      renderMarkers(list);
+      renderRecommendations(list);
+    }, ()=>{}, {enableHighAccuracy:true, timeout:4000, maximumAge:2000});
+  }, 1200);
+
+  // Fetch and realtime updates (only when map present)
+  async function loadVehiclesSafe(){
+    vehicles = await fetchVehicles();
+    renderMarkers(vehicles);
+  }
+  loadVehiclesSafe();
+  subscribeVehicleUpdates(vs=>{ vehicles = vs; renderMarkers(vehicles); });
+}
+
+// Hero parallax (landing only)
+const heroParallax = document.getElementById('hero-parallax');
+if(heroParallax){
+  const maxShift = 18; // px
+  const onScroll = ()=>{
+    const rect = heroParallax.getBoundingClientRect();
+    const vh = Math.max(document.documentElement.clientHeight, window.innerHeight||0);
+    // progress in viewport from 0 (top just entering) to 1 (just leaving)
+    const mid = rect.top + rect.height/2;
+    const progress = 1 - Math.min(Math.max(mid / vh, 0), 1);
+    const y = Math.round((progress-0.5) * 2 * maxShift) / 1;
+    heroParallax.style.transform = `translate3d(0, ${y}px, 0)`;
+  };
+  onScroll();
+  window.addEventListener('scroll', onScroll, {passive:true});
+}

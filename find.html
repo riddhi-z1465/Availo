@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Find Vehicles — Availo</title>
+  <meta name="theme-color" content="#0b0b0d" />
+  <link rel="icon" href="./assets/logo.svg" type="image/svg+xml" />
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: { bg:'#0b0b0d', panel:'#111318', muted:'#9aa3ad', gold:'#d4af37', goldDark:'#b7962f' },
+          fontFamily: { inter:['Inter','ui-sans-serif','system-ui'] },
+          boxShadow: { gold: '0 0 0 2px rgba(212,175,55,.25)' }
+        }
+      }
+    }
+  </script>
+  <!-- Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <style>
+    body{ font-family: Inter, ui-sans-serif, system-ui; }
+    .gold-outline { border:1px solid #d4af37; color:#d4af37 }
+    .gold-outline:hover { background: rgba(212,175,55,.08); }
+  </style>
+</head>
+<body class="h-full bg-bg text-white">
+  <!-- Loader -->
+  <div id="loader" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-bg">
+    <div class="w-12 h-12 rounded-full border-2 border-gold border-t-transparent animate-spin mb-3"></div>
+    <div class="text-white/80">Finding Vehicles…</div>
+  </div>
+
+  <!-- Navbar -->
+  <header class="sticky top-0 z-40 border-b border-neutral-800/70 bg-bg/80 backdrop-blur">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <a href="./index.html" class="flex items-center gap-2">
+        <img src="./assets/logo.svg" class="h-7 w-7" alt="Availo" />
+        <span class="font-semibold tracking-wide">Availo</span>
+      </a>
+      <nav class="hidden md:flex items-center gap-6 text-sm">
+        <a href="./index.html#home" class="text-white/60 hover:text-gold transition">Home</a>
+        <a href="#" class="text-white hover:text-gold transition">Find Vehicles</a>
+        <a href="./index.html#bookings" class="text-white/60 hover:text-gold transition">My Bookings</a>
+        <a href="./index.html#wallet" class="text-white/60 hover:text-gold transition">Wallet</a>
+        <a href="./index.html#notifications" class="text-white/60 hover:text-gold transition">Notifications</a>
+        <a href="./account.html" class="text-white/60 hover:text-gold transition">Profile</a>
+      </nav>
+      <div class="flex items-center gap-3">
+        <button id="installBtn" class="px-3 py-1.5 rounded-md gold-outline text-sm transition">Install App</button>
+        <button class="md:hidden p-2 rounded hover:bg-white/5" id="menuBtn">☰</button>
+      </div>
+    </div>
+    <div id="mobileTabs" class="md:hidden hidden border-t border-neutral-800/70">
+      <nav class="px-4 py-3 flex flex-wrap gap-4 text-sm">
+        <a href="./index.html#home" class="text-white/70">Home</a>
+        <a href="#" class="text-white">Find Vehicles</a>
+        <a href="./index.html#bookings" class="text-white/70">My Bookings</a>
+        <a href="./index.html#wallet" class="text-white/70">Wallet</a>
+        <a href="./index.html#notifications" class="text-white/70">Notifications</a>
+        <a href="./account.html" class="text-white/70">Profile</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Search & Filters -->
+  <section class="border-b border-neutral-800/70 bg-panel">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-4 flex flex-col lg:flex-row gap-3 items-stretch lg:items-end">
+      <div class="flex-1 grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div>
+          <label class="text-xs text-white/70">Location</label>
+          <input id="locInput" class="w-full mt-1 bg-black/30 border border-neutral-800/70 rounded-md p-2 focus:outline-none focus:ring-1 focus:ring-gold" placeholder="Enter location" />
+          <div id="locSuggest" class="hidden mt-1 text-sm rounded-md border border-neutral-800/70 bg-black/60"></div>
+        </div>
+        <div>
+          <label class="text-xs text-white/70">Date & Time</label>
+          <input id="dtInput" type="datetime-local" class="w-full mt-1 bg-black/30 border border-neutral-800/70 rounded-md p-2" />
+        </div>
+        <div>
+          <label class="text-xs text-white/70">Availability</label>
+          <select id="availInput" class="w-full mt-1 bg-black/30 border border-neutral-800/70 rounded-md p-2">
+            <option value="now">Now</option>
+            <option value="later">Later</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 w-full lg:w-auto">
+        <select id="typeFilter" class="bg-black/30 border border-neutral-800/70 rounded-md p-2">
+          <option value="any">Any type</option>
+          <option value="Car">Car</option>
+          <option value="Bike">Bike</option>
+          <option value="Scooter">Scooter</option>
+          <option value="EV">EV</option>
+        </select>
+        <div class="flex flex-col">
+          <label class="text-xs text-white/70">Price (₹/hr)</label>
+          <input id="priceRange" type="range" min="50" max="500" step="10" value="250" class="accent-amber-400" />
+          <span class="text-xs text-muted" id="priceVal">≤ ₹250</span>
+        </div>
+        <div class="flex flex-col">
+          <label class="text-xs text-white/70">Distance (km)</label>
+          <input id="distRange" type="range" min="1" max="20" step="1" value="5" class="accent-amber-400" />
+          <span class="text-xs text-muted" id="distVal">≤ 5 km</span>
+        </div>
+        <select id="ratingFilter" class="bg-black/30 border border-neutral-800/70 rounded-md p-2">
+          <option value="any">Any rating</option>
+          <option value="4.5">4.5+</option>
+          <option value="4.0">4.0+</option>
+          <option value="3.5">3.5+</option>
+        </select>
+      </div>
+      <button id="searchBtn" class="px-4 py-2 bg-gold hover:bg-goldDark text-black rounded-md font-medium transition">Search</button>
+    </div>
+  </section>
+
+  <!-- Split view -->
+  <main class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-5 grid lg:grid-cols-12 gap-5">
+    <!-- Map -->
+    <section class="lg:col-span-6">
+      <div id="map" class="h-[420px] rounded-xl border border-neutral-800/70 bg-panel"></div>
+    </section>
+    <!-- List -->
+    <section class="lg:col-span-6 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-semibold">Available Vehicles</h2>
+        <div class="text-sm text-muted" id="countTxt">0 results</div>
+      </div>
+      <div id="list" class="grid sm:grid-cols-2 gap-3"></div>
+      <div id="emptyState" class="hidden rounded-xl border border-neutral-800/70 bg-panel p-6 text-center text-white/80">
+        No vehicles nearby. Try changing filters.
+      </div>
+      <div id="reco" class="space-y-2">
+        <h3 class="text-sm text-white/70">Smart Recommendations</h3>
+        <div id="recoWrap" class="grid sm:grid-cols-2 gap-3"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Vehicle Detail Modal -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden">
+    <div class="absolute inset-0 bg-black/70"></div>
+    <div class="relative mx-auto mt-10 w-[94%] max-w-3xl rounded-xl border border-neutral-800/70 bg-panel">
+      <div class="p-4 flex items-center justify-between border-b border-neutral-800/70">
+        <div class="font-semibold" id="dTitle">Vehicle</div>
+        <button id="dClose" class="text-white/60 hover:text-white">✕</button>
+      </div>
+      <div class="p-4 grid md:grid-cols-2 gap-4">
+        <div class="space-y-2">
+          <div id="dImg" class="h-48 rounded-lg bg-cover bg-center"></div>
+          <div class="grid grid-cols-4 gap-2">
+            <div class="h-16 rounded bg-white/5"></div>
+            <div class="h-16 rounded bg-white/5"></div>
+            <div class="h-16 rounded bg-white/5"></div>
+            <div class="h-16 rounded bg-white/5"></div>
+          </div>
+        </div>
+        <div class="space-y-3 text-sm">
+          <div id="dPrice" class="text-lg"></div>
+          <div id="dOwner" class="text-white/80"></div>
+          <div class="text-white/70">⭐ <span id="dRating">4.8</span> • <span id="dReviews">50 reviews</span></div>
+          <div id="dBreakdown" class="text-white/70"></div>
+          <div>
+            <div class="text-white/70 text-xs mb-1">Pickup & drop-off</div>
+            <div id="dMiniMap" class="h-32 rounded bg-white/5"></div>
+          </div>
+          <div class="pt-2 flex gap-2">
+            <button id="dConfirm" class="px-4 py-2 rounded-md bg-gold hover:bg-goldDark text-black font-medium">Confirm Booking</button>
+            <button id="dAlt" class="px-4 py-2 rounded-md bg-white/5 hover:bg-white/10">See alternate slots</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Loader
+    window.addEventListener('load', ()=> setTimeout(()=> document.getElementById('loader').classList.add('hidden'), 500));
+
+    // Mobile menu
+    document.getElementById('menuBtn')?.addEventListener('click', ()=> document.getElementById('mobileTabs').classList.toggle('hidden'));
+
+    // Map
+    const map = L.map('map',{zoomControl:true}).setView([19.076,72.878], 12);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19, attribution:'&copy; OpenStreetMap'}).addTo(map);
+    const markersLayer = L.layerGroup().addTo(map);
+
+    function goldIcon(){
+      return L.divIcon({ className:'', html:`<div style="background:#d4af37;border:2px solid #b7962f;width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 2px rgba(0,0,0,.4)"></div>`, iconSize:[16,16] });
+    }
+
+    // Dummy data
+    const vehicles = [
+      {id:'v1', name:'Honda City', type:'Car', price:220, unit:'/hr', dist:2.5, available:true, owner:'Riya M.', rating:4.8, reviews:61, loc:[19.08,72.88], img:'https://images.unsplash.com/photo-1503376780353-7e6692767b70?q=80&w=1200&auto=format&fit=crop'},
+      {id:'v2', name:'EV Bike X2', type:'EV', price:60, unit:'/hr', dist:1.2, available:true, owner:'Ankit P.', rating:4.6, reviews:40, loc:[19.07,72.87], img:'https://images.unsplash.com/photo-1549921296-3fd62b757d94?q=80&w=1200&auto=format&fit=crop'},
+      {id:'v3', name:'Scooter S1', type:'Scooter', price:45, unit:'/30m', dist:3.7, available:false, owner:'Dev K.', rating:4.4, reviews:28, loc:[19.09,72.89], img:'https://images.unsplash.com/photo-1548287966-2152c11d31b7?q=80&w=1200&auto=format&fit=crop'},
+      {id:'v4', name:'City Hatch', type:'Car', price:150, unit:'/hr', dist:0.9, available:true, owner:'Aarav S.', rating:4.9, reviews:120, loc:[19.06,72.86], img:'https://images.unsplash.com/photo-1525609004556-c46c7d6cf023?q=80&w=1200&auto=format&fit=crop'}
+    ];
+
+    // Filters
+    const list = document.getElementById('list');
+    const emptyState = document.getElementById('emptyState');
+    const countTxt = document.getElementById('countTxt');
+    const priceRange = document.getElementById('priceRange');
+    const distRange = document.getElementById('distRange');
+    const priceVal = document.getElementById('priceVal');
+    const distVal = document.getElementById('distVal');
+    const typeFilter = document.getElementById('typeFilter');
+    const ratingFilter = document.getElementById('ratingFilter');
+    const searchBtn = document.getElementById('searchBtn');
+
+    function renderMarkers(rows){
+      markersLayer.clearLayers();
+      rows.forEach(v=> L.marker(v.loc,{icon:goldIcon()}).addTo(markersLayer).bindPopup(`<strong>${v.name}</strong><br/>${v.type} • ₹${v.price}${v.unit}`));
+    }
+
+    function card(v){
+      const available = v.available;
+      const status = available ? 'Available' : 'Booked';
+      const statusClass = available ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' : 'bg-red-500/20 text-red-300 border-red-500/30';
+      const el = document.createElement('div');
+      el.className = 'rounded-xl overflow-hidden border border-neutral-800/70 bg-panel hover:shadow-gold transition';
+      el.innerHTML = `
+        <div class="h-36 w-full bg-cover bg-center" style="background-image:url('${v.img}')"></div>
+        <div class="p-4 space-y-2 text-sm">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="font-medium">${v.name}</div>
+              <div class="text-white/70 text-xs">${v.type} • ${v.dist} km away</div>
+            </div>
+            <span class="text-xs px-2 py-1 rounded-full border ${statusClass}">${status}</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <div class="text-white/80">₹${v.price}${v.unit}</div>
+            <div class="flex items-center gap-2">
+              <img class="h-6 w-6 rounded-full" src="https://i.pravatar.cc/64?u=${encodeURIComponent(v.owner)}" alt="${v.owner}"/>
+              <span class="text-white/80">${v.owner} <span title="Verified">✅</span></span>
+            </div>
+          </div>
+          <div class="text-white/70">⭐ ${v.rating} • ${v.reviews} reviews</div>
+          <button data-book class="mt-2 w-full px-3 py-2 rounded-md bg-gold hover:bg-goldDark text-black font-medium">Book Now</button>
+        </div>`;
+      el.querySelector('[data-book]').addEventListener('click', ()=> openDetail(v));
+      return el;
+    }
+
+    function openDetail(v){
+      document.getElementById('detailModal').classList.remove('hidden');
+      document.getElementById('dTitle').textContent = v.name + ' — ' + v.type;
+      document.getElementById('dImg').style.backgroundImage = `url('${v.img}')`;
+      document.getElementById('dPrice').textContent = `₹${v.price}${v.unit}`;
+      document.getElementById('dOwner').textContent = `${v.owner} • ✅ Verified`;
+      document.getElementById('dRating').textContent = v.rating;
+      document.getElementById('dReviews').textContent = `${v.reviews} reviews`;
+      document.getElementById('dBreakdown').textContent = 'Base fare + time component (placeholder)';
+    }
+    document.getElementById('dClose').addEventListener('click', ()=> document.getElementById('detailModal').classList.add('hidden'));
+
+    function applyFilters(){
+      const maxPrice = Number(priceRange.value);
+      const maxDist = Number(distRange.value);
+      const typeVal = typeFilter.value;
+      const minRating = ratingFilter.value === 'any' ? 0 : Number(ratingFilter.value);
+      let rows = vehicles.filter(v=> v.price <= maxPrice && v.dist <= maxDist && v.rating >= minRating);
+      if(typeVal !== 'any') rows = rows.filter(v=> v.type === typeVal);
+      priceVal.textContent = `≤ ₹${maxPrice}`;
+      distVal.textContent = `≤ ${maxDist} km`;
+
+      // Recommendations
+      const sortedByDist = [...rows].sort((a,b)=>a.dist-b.dist);
+      const sortedByPrice = [...rows].sort((a,b)=>a.price-b.price);
+      const recos = [];
+      if(sortedByDist[0]) recos.push({tag:'Closest Match', v: sortedByDist[0]});
+      if(sortedByPrice[0]) recos.push({tag:'Best Price', v: sortedByPrice[0]});
+      const soon = vehicles.find(v=>!v.available);
+      if(soon) recos.push({tag:'Available Soon', v: soon});
+
+      renderList(rows);
+      renderReco(recos);
+      renderMarkers(rows);
+    }
+
+    function renderList(rows){
+      list.innerHTML = '';
+      rows.forEach(v=> list.appendChild(card(v)));
+      countTxt.textContent = `${rows.length} result${rows.length===1?'':'s'}`;
+      emptyState.classList.toggle('hidden', rows.length>0);
+    }
+
+    function renderReco(items){
+      const wrap = document.getElementById('recoWrap');
+      wrap.innerHTML = '';
+      items.forEach(({tag,v})=>{
+        const r = document.createElement('div');
+        r.className = 'rounded-xl border border-neutral-800/70 bg-panel p-3 hover:shadow-gold transition';
+        r.innerHTML = `<div class="text-xs text-gold mb-1">${tag}</div><div class="text-sm">${v.name} • ₹${v.price}${v.unit} • ${v.dist} km</div>`;
+        r.addEventListener('click',()=> openDetail(v));
+        wrap.appendChild(r);
+      });
+    }
+
+    priceRange.addEventListener('input', applyFilters);
+    distRange.addEventListener('input', applyFilters);
+    typeFilter.addEventListener('change', applyFilters);
+    ratingFilter.addEventListener('change', applyFilters);
+    document.getElementById('availInput').addEventListener('change', applyFilters);
+    document.getElementById('dtInput').addEventListener('change', applyFilters);
+    document.getElementById('locInput').addEventListener('input', (e)=>{
+      const q = e.target.value.trim();
+      const box = document.getElementById('locSuggest');
+      if(!q){ box.classList.add('hidden'); box.innerHTML=''; return; }
+      const sample = ['Bandra, Mumbai','Andheri, Mumbai','Powai, Mumbai','Worli, Mumbai'].filter(x=> x.toLowerCase().includes(q.toLowerCase()));
+      box.innerHTML = sample.map(s=>`<div class='px-2 py-1 hover:bg-white/5 cursor-pointer'>${s}</div>`).join('');
+      box.classList.remove('hidden');
+      Array.from(box.children).forEach(ch=> ch.addEventListener('click',()=>{ e.target.value = ch.textContent; box.classList.add('hidden'); applyFilters(); }));
+    });
+
+    document.getElementById('searchBtn').addEventListener('click', applyFilters);
+
+    // Initial draw
+    applyFilters();
+  </script>
+</body>
+</html>
