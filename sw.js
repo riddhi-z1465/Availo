@@ -1,9 +1,12 @@
-const STATIC_CACHE='availo-static-v4';
-const DYNAMIC_CACHE='availo-dynamic-v4';
+const STATIC_CACHE='availo-static-v9';
+const DYNAMIC_CACHE='availo-dynamic-v9';
 // Use relative asset keys so the worker works under subpaths (e.g., GitHub Pages project sites)
 const ASSETS=[
   './',
   './index.html',
+  './profile.html',
+  './settings.html',
+  './help.html',
   './find.html',
   './owner-dashboard.html',
   './signin.html',
@@ -15,6 +18,7 @@ const ASSETS=[
   './js/firebase.js',
   './js/config.js',
   './assets/logo.svg',
+  './assets/hero-vehicles-map.svg',
   './assets/icons/icon-192.png',
   './assets/icons/icon-512.png'
 ];
@@ -39,13 +43,25 @@ self.addEventListener('fetch',e=>{
   const key = url.origin === self.location.origin
     ? ('./' + url.pathname.replace(scopePath,'').replace(/^$/,'index.html'))
     : null;
+  const isHTML = e.request.destination === 'document' || (e.request.headers.get('accept')||'').includes('text/html');
+
+  // Always network-first for HTML to prevent stale pages
+  if(isHTML){
+    e.respondWith(fetch(e.request).then(res=>{
+      const copy = res.clone(); caches.open(STATIC_CACHE).then(c=>c.put(e.request, copy)); return res;
+    }).catch(()=>caches.match(e.request).then(r=> r || caches.match('./offline.html'))));
+    return;
+  }
+
+  // Cache-first for known static assets
   if(key && ASSETS.includes('./' + key.replace(/^\.\//,''))){
-    e.respondWith(caches.match(e.request).then(r=>r || fetch(e.request).then(res=>{
+    e.respondWith(caches.match(e.request).then(r=> r || fetch(e.request).then(res=>{
       const copy = res.clone(); caches.open(STATIC_CACHE).then(c=>c.put(e.request, copy)); return res;
     })).catch(()=>caches.match('./offline.html')));
     return;
   }
-  // Network-first for dynamic data
+
+  // Network-first for other requests with offline fallback
   e.respondWith(fetch(e.request).then(res=>{
     const copy = res.clone(); caches.open(DYNAMIC_CACHE).then(c=>c.put(e.request, copy)); return res;
   }).catch(()=>caches.match(e.request).then(r=> r || caches.match('./offline.html'))));
@@ -91,6 +107,9 @@ self.addEventListener('message', (event)=>{
     const id = 'bk-'+Date.now();
     savePendingBooking({id, payload});
     self.registration.sync?.register('sync-bookings');
+  }
+  if(type==='SKIP_WAITING'){
+    self.skipWaiting();
   }
 });
 

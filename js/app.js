@@ -50,17 +50,25 @@ const dynamicNav = navLinks?.dataset?.dynamic === '1';
 function renderNavByRole(){
   if(!dynamicNav) return; // keep static nav on landing
   navLinks.innerHTML = '';
-  const base = [
+  // Passenger (User) menu
+  const userMenu = [
     ['#home','Home'],
-    ['./find.html','Find Vehicles'],
-    ['#map','Map'],
+    ['./find.html','Find Vehicle'],
     ['#bookings','My Bookings'],
-    ['#wallet','Wallet'],
-    ['./account.html','Profile'],
-    ['#notifications','Notifications']
+    ['#wallet','Payments / Wallet'],
+    ['#notifications','Notifications'],
+    ['#rewards','Rewards / Offers']
   ];
-  const owner = [ ['./owner-dashboard.html','Dashboard'] ];
-  const links = currentRole==='owner' ? [...base.slice(0,3), ...owner, ...base.slice(3)] : base;
+  // Owner menu
+  const ownerMenu = [
+    ['./owner-dashboard.html','Dashboard'],
+    ['./owner-dashboard.html#vehicles','My Vehicles'],
+    ['./owner-dashboard.html#bookings','Bookings'],
+    ['./owner-dashboard.html#earnings','Earnings / Transactions'],
+    ['./owner-dashboard.html#notifications','Notifications'],
+    ['./owner-dashboard.html#analytics','Analytics / Reports']
+  ];
+  const links = currentRole==='owner' ? ownerMenu : userMenu;
   for(const [href,text] of links){
     const li=document.createElement('li');
     const a=document.createElement('a'); a.href=href; a.textContent=text; li.appendChild(a); navLinks.appendChild(li);
@@ -82,7 +90,7 @@ navLinks.addEventListener('click', (e)=>{
 const authBtn = document.getElementById('auth-btn');
 authBtn.addEventListener('click', async ()=>{
   if(authBtn.dataset.mode === 'profile'){
-    window.location.href = './account.html';
+    window.location.href = './profile.html';
     return;
   }
   window.location.href = './signin.html';
@@ -96,6 +104,17 @@ onAuthState(async (user)=>{
     const label = user.displayName || user.email || 'Profile';
     authBtn.textContent = label;
     authBtn.dataset.mode = 'profile';
+    // Populate Google avatar (prefer Google photoURL, else fallback to initials) and show it
+    try{
+      const wrap = document.getElementById('nav-profile-wrap');
+      const img = document.querySelector('#nav-profile-btn img');
+      if(wrap && img){
+        const fallback = (user.displayName || user.email || 'A').split(' ').map(s=>s[0]).slice(0,2).join('');
+        const fallbackUrl = `https://ui-avatars.com/api/?name=${encodeURIComponent(fallback)}&background=111318&color=f5f7fa`;
+        img.src = user.photoURL || fallbackUrl;
+        wrap.style.display = 'inline-flex';
+      }
+    }catch(_){ }
     if(await requestNotificationPermission()){
       console.log('[Availo] Notifications permitted');
     }
@@ -103,7 +122,43 @@ onAuthState(async (user)=>{
     // Fallback to sign in
     authBtn.textContent = 'Sign In';
     delete authBtn.dataset.mode;
+    // Hide avatar and clear src; close menu
+    try{
+      const wrap = document.getElementById('nav-profile-wrap');
+      const img = document.querySelector('#nav-profile-btn img');
+      const menu = document.getElementById('nav-profile-menu');
+      if(img){ img.removeAttribute('src'); }
+      if(wrap){ wrap.style.display = 'none'; }
+      if(menu){ menu.classList.remove('show'); menu.setAttribute('aria-hidden','true'); }
+    }catch(_){ }
   }
+});
+
+// Profile dropdown (index navbar)
+const navProfileWrap = document.getElementById('nav-profile-wrap');
+const navProfileBtn = document.getElementById('nav-profile-btn');
+const navProfileMenu = document.getElementById('nav-profile-menu');
+const navLogoutBtn = document.getElementById('nav-logout');
+
+function closeProfileMenu(){
+  if(!navProfileMenu) return;
+  navProfileMenu.classList.remove('show');
+  navProfileBtn?.setAttribute('aria-expanded','false');
+  navProfileMenu?.setAttribute('aria-hidden','true');
+}
+function toggleProfileMenu(){
+  if(!navProfileMenu) return;
+  const willShow = !navProfileMenu.classList.contains('show');
+  navProfileMenu.classList.toggle('show', willShow);
+  navProfileBtn?.setAttribute('aria-expanded', String(willShow));
+  navProfileMenu?.setAttribute('aria-hidden', String(!willShow));
+}
+navProfileBtn?.addEventListener('click', (e)=>{ e.stopPropagation(); toggleProfileMenu(); });
+document.addEventListener('click', (e)=>{ if(navProfileWrap && !navProfileWrap.contains(e.target)){ closeProfileMenu(); } });
+document.addEventListener('keydown', (e)=>{ if(e.key==='Escape') closeProfileMenu(); });
+navLogoutBtn?.addEventListener('click', async ()=>{
+  try{ await signOut(); }catch(_){ }
+  window.location.href = './signin.html';
 });
 
 // Map
