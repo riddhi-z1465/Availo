@@ -1,5 +1,5 @@
-import {haversineKm, nearestVehicles, suggestAlternateSlot} from './dsa.js';
-import {firebaseEnabled, fetchVehicles, createBooking, subscribeVehicleUpdates, requestNotificationPermission, onAuthState, signOut} from './firebase.js';
+import { haversineKm, nearestVehicles, suggestAlternateSlot } from './dsa.js';
+import { firebaseEnabled, fetchVehicles, createBooking, subscribeVehicleUpdates, requestNotificationPermission, onAuthState, signOut } from './firebase.js';
 import { GOOGLE_MAPS_API_KEY, FORCE_LEAFLET } from './config.js';
 
 let map, markersLayer; // Leaflet vehicle markers
@@ -13,32 +13,32 @@ let currentUid = null;
 let myLocMarker = null;
 let mapReady = false;
 let mapReadyResolvers = [];
-function waitForMap(){ return mapReady ? Promise.resolve() : new Promise(r=>mapReadyResolvers.push(r)); }
+function waitForMap() { return mapReady ? Promise.resolve() : new Promise(r => mapReadyResolvers.push(r)); }
 
 const statsParallax = document.getElementById('stats-parallax');
-if(statsParallax){
+if (statsParallax) {
   const maxShift = 12; // px
-  const onScroll2 = ()=>{
+  const onScroll2 = () => {
     const rect = statsParallax.getBoundingClientRect();
-    const vh = Math.max(document.documentElement.clientHeight, window.innerHeight||0);
-    const mid = rect.top + rect.height/2;
+    const vh = Math.max(document.documentElement.clientHeight, window.innerHeight || 0);
+    const mid = rect.top + rect.height / 2;
     const progress = 1 - Math.min(Math.max(mid / vh, 0), 1);
-    const y = Math.round((progress-0.5) * 2 * maxShift) / 1;
+    const y = Math.round((progress - 0.5) * 2 * maxShift) / 1;
     statsParallax.style.transform = `translate3d(0, ${y}px, 0)`;
   };
   onScroll2();
-  window.addEventListener('scroll', onScroll2, {passive:true});
+  window.addEventListener('scroll', onScroll2, { passive: true });
 }
 
 // Loading screen handling
-window.addEventListener('load', ()=>{
-  setTimeout(()=>{
+window.addEventListener('load', () => {
+  setTimeout(() => {
     document.getElementById('loader')?.classList.add('hidden');
   }, 900);
 });
 
 // Footer year
-document.addEventListener('DOMContentLoaded', ()=>{
+document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('year').textContent = new Date().getFullYear();
 });
 
@@ -47,49 +47,49 @@ const roleUserBtn = document.getElementById('role-user');
 const roleOwnerBtn = document.getElementById('role-owner');
 const navLinks = document.getElementById('nav-links');
 const dynamicNav = navLinks?.dataset?.dynamic === '1';
-function renderNavByRole(){
-  if(!dynamicNav) return; // keep static nav on landing
+function renderNavByRole() {
+  if (!dynamicNav) return; // keep static nav on landing
   navLinks.innerHTML = '';
   // Passenger (User) menu
   const userMenu = [
-    ['#home','Home'],
-    ['./find.html','Find Vehicle'],
-    ['#bookings','My Bookings'],
-    ['#wallet','Payments / Wallet'],
-    ['#notifications','Notifications'],
-    ['#rewards','Rewards / Offers']
+    ['#home', 'Home'],
+    ['./find.html', 'Find Vehicle'],
+    ['#bookings', 'My Bookings'],
+    ['#wallet', 'Payments / Wallet'],
+    ['#notifications', 'Notifications'],
+    ['./rewards.html', 'Rewards / Offers']
   ];
   // Owner menu
   const ownerMenu = [
-    ['./owner-dashboard.html','Dashboard'],
-    ['./owner-dashboard.html#vehicles','My Vehicles'],
-    ['./owner-dashboard.html#bookings','Bookings'],
-    ['./owner-dashboard.html#earnings','Earnings / Transactions'],
-    ['./owner-dashboard.html#notifications','Notifications'],
-    ['./owner-dashboard.html#analytics','Analytics / Reports']
+    ['./owner-dashboard.html', 'Dashboard'],
+    ['./owner-dashboard.html#vehicles', 'My Vehicles'],
+    ['./owner-dashboard.html#bookings', 'Bookings'],
+    ['./owner-dashboard.html#earnings', 'Earnings / Transactions'],
+    ['./owner-dashboard.html#notifications', 'Notifications'],
+    ['./owner-dashboard.html#analytics', 'Analytics / Reports']
   ];
-  const links = currentRole==='owner' ? ownerMenu : userMenu;
-  for(const [href,text] of links){
-    const li=document.createElement('li');
-    const a=document.createElement('a'); a.href=href; a.textContent=text; li.appendChild(a); navLinks.appendChild(li);
+  const links = currentRole === 'owner' ? ownerMenu : userMenu;
+  for (const [href, text] of links) {
+    const li = document.createElement('li');
+    const a = document.createElement('a'); a.href = href; a.textContent = text; li.appendChild(a); navLinks.appendChild(li);
   }
 }
-roleUserBtn?.addEventListener('click',()=>{ currentRole='user'; roleUserBtn.classList.add('active'); roleOwnerBtn.classList.remove('active'); renderNavByRole(); });
-roleOwnerBtn?.addEventListener('click',()=>{ currentRole='owner'; roleOwnerBtn.classList.add('active'); roleUserBtn.classList.remove('active'); renderNavByRole(); });
+roleUserBtn?.addEventListener('click', () => { currentRole = 'user'; roleUserBtn.classList.add('active'); roleOwnerBtn.classList.remove('active'); renderNavByRole(); });
+roleOwnerBtn?.addEventListener('click', () => { currentRole = 'owner'; roleOwnerBtn.classList.add('active'); roleUserBtn.classList.remove('active'); renderNavByRole(); });
 renderNavByRole();
 
 // Hamburger toggle for mobile
-document.getElementById('nav-toggle')?.addEventListener('click', ()=>{
+document.getElementById('nav-toggle')?.addEventListener('click', () => {
   navLinks.classList.toggle('show');
 });
-navLinks.addEventListener('click', (e)=>{
-  if(e.target.tagName==='A') navLinks.classList.remove('show');
+navLinks.addEventListener('click', (e) => {
+  if (e.target.tagName === 'A') navLinks.classList.remove('show');
 });
 
 // Auth button
 const authBtn = document.getElementById('auth-btn');
-authBtn.addEventListener('click', async ()=>{
-  if(authBtn.dataset.mode === 'profile'){
+authBtn.addEventListener('click', async () => {
+  if (authBtn.dataset.mode === 'profile') {
     window.location.href = './profile.html';
     return;
   }
@@ -97,25 +97,25 @@ authBtn.addEventListener('click', async ()=>{
 });
 
 // Reflect auth state in navbar
-onAuthState(async (user)=>{
-  if(user){
+onAuthState(async (user) => {
+  if (user) {
     currentUid = user.uid;
     // Show profile with name/email when authenticated
     const label = user.displayName || user.email || 'Profile';
     authBtn.textContent = label;
     authBtn.dataset.mode = 'profile';
     // Populate Google avatar (prefer Google photoURL, else fallback to initials) and show it
-    try{
+    try {
       const wrap = document.getElementById('nav-profile-wrap');
       const img = document.querySelector('#nav-profile-btn img');
-      if(wrap && img){
-        const fallback = (user.displayName || user.email || 'A').split(' ').map(s=>s[0]).slice(0,2).join('');
+      if (wrap && img) {
+        const fallback = (user.displayName || user.email || 'A').split(' ').map(s => s[0]).slice(0, 2).join('');
         const fallbackUrl = `https://ui-avatars.com/api/?name=${encodeURIComponent(fallback)}&background=111318&color=f5f7fa`;
         img.src = user.photoURL || fallbackUrl;
         wrap.style.display = 'inline-flex';
       }
-    }catch(_){ }
-    if(await requestNotificationPermission()){
+    } catch (_) { }
+    if (await requestNotificationPermission()) {
       console.log('[Availo] Notifications permitted');
     }
   } else {
@@ -123,14 +123,14 @@ onAuthState(async (user)=>{
     authBtn.textContent = 'Sign In';
     delete authBtn.dataset.mode;
     // Hide avatar and clear src; close menu
-    try{
+    try {
       const wrap = document.getElementById('nav-profile-wrap');
       const img = document.querySelector('#nav-profile-btn img');
       const menu = document.getElementById('nav-profile-menu');
-      if(img){ img.removeAttribute('src'); }
-      if(wrap){ wrap.style.display = 'none'; }
-      if(menu){ menu.classList.remove('show'); menu.setAttribute('aria-hidden','true'); }
-    }catch(_){ }
+      if (img) { img.removeAttribute('src'); }
+      if (wrap) { wrap.style.display = 'none'; }
+      if (menu) { menu.classList.remove('show'); menu.setAttribute('aria-hidden', 'true'); }
+    } catch (_) { }
   }
 });
 
@@ -140,97 +140,97 @@ const navProfileBtn = document.getElementById('nav-profile-btn');
 const navProfileMenu = document.getElementById('nav-profile-menu');
 const navLogoutBtn = document.getElementById('nav-logout');
 
-function closeProfileMenu(){
-  if(!navProfileMenu) return;
+function closeProfileMenu() {
+  if (!navProfileMenu) return;
   navProfileMenu.classList.remove('show');
-  navProfileBtn?.setAttribute('aria-expanded','false');
-  navProfileMenu?.setAttribute('aria-hidden','true');
+  navProfileBtn?.setAttribute('aria-expanded', 'false');
+  navProfileMenu?.setAttribute('aria-hidden', 'true');
 }
-function toggleProfileMenu(){
-  if(!navProfileMenu) return;
+function toggleProfileMenu() {
+  if (!navProfileMenu) return;
   const willShow = !navProfileMenu.classList.contains('show');
   navProfileMenu.classList.toggle('show', willShow);
   navProfileBtn?.setAttribute('aria-expanded', String(willShow));
   navProfileMenu?.setAttribute('aria-hidden', String(!willShow));
 }
-navProfileBtn?.addEventListener('click', (e)=>{ e.stopPropagation(); toggleProfileMenu(); });
-document.addEventListener('click', (e)=>{ if(navProfileWrap && !navProfileWrap.contains(e.target)){ closeProfileMenu(); } });
-document.addEventListener('keydown', (e)=>{ if(e.key==='Escape') closeProfileMenu(); });
-navLogoutBtn?.addEventListener('click', async ()=>{
-  try{ await signOut(); }catch(_){ }
+navProfileBtn?.addEventListener('click', (e) => { e.stopPropagation(); toggleProfileMenu(); });
+document.addEventListener('click', (e) => { if (navProfileWrap && !navProfileWrap.contains(e.target)) { closeProfileMenu(); } });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeProfileMenu(); });
+navLogoutBtn?.addEventListener('click', async () => {
+  try { await signOut(); } catch (_) { }
   window.location.href = './signin.html';
 });
 
 // Map
-function loadGoogleMaps(key){
-  return new Promise((resolve,reject)=>{
-    if(window.google && window.google.maps) return resolve();
-    const s=document.createElement('script');
+function loadGoogleMaps(key) {
+  return new Promise((resolve, reject) => {
+    if (window.google && window.google.maps) return resolve();
+    const s = document.createElement('script');
     // Load marker library for AdvancedMarkerElement
-    s.src=`https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&libraries=marker&v=weekly`;
-    s.async=true; s.defer=true; s.onload=()=>resolve(); s.onerror=reject; document.head.appendChild(s);
+    s.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&libraries=marker&v=weekly`;
+    s.async = true; s.defer = true; s.onload = () => resolve(); s.onerror = reject; document.head.appendChild(s);
   });
 }
 
-async function initMap(){
-  if(!FORCE_LEAFLET && GOOGLE_MAPS_API_KEY){
-    try{
+async function initMap() {
+  if (!FORCE_LEAFLET && GOOGLE_MAPS_API_KEY) {
+    try {
       await loadGoogleMaps(GOOGLE_MAPS_API_KEY);
       useGmaps = true;
       map = new google.maps.Map(document.getElementById('map'), {
-        center:{lat:19.076,lng:72.878},
-        zoom:12,
+        center: { lat: 19.076, lng: 72.878 },
+        zoom: 12,
         mapTypeId: 'roadmap',
         backgroundColor: '#0b0b0d'
       });
       // If map fails to render (no idle within 2s), fallback to Leaflet
-      await new Promise((resolve)=>{
-        let done=false; const t=setTimeout(()=>{ if(!done){ resolve(false); } },2000);
-        google.maps.event.addListenerOnce(map, 'idle', ()=>{ done=true; clearTimeout(t); resolve(true); });
-      }).then(ok=>{ if(!ok){ useGmaps=false; }});
-    }catch(_){ useGmaps=false; }
+      await new Promise((resolve) => {
+        let done = false; const t = setTimeout(() => { if (!done) { resolve(false); } }, 2000);
+        google.maps.event.addListenerOnce(map, 'idle', () => { done = true; clearTimeout(t); resolve(true); });
+      }).then(ok => { if (!ok) { useGmaps = false; } });
+    } catch (_) { useGmaps = false; }
   }
-  if(FORCE_LEAFLET || !useGmaps){
-    map = L.map('map',{zoomControl:true}).setView([19.076,72.878], 12);
+  if (FORCE_LEAFLET || !useGmaps) {
+    map = L.map('map', { zoomControl: true }).setView([19.076, 72.878], 12);
     addLeafletTiles();
     markersLayer = L.layerGroup().addTo(map);
     myLocLayer = L.layerGroup().addTo(map);
     // Ensure Leaflet recalculates size once DOM is fully painted
-    setTimeout(()=>{ try{ map.invalidateSize(false); }catch(_){} }, 150);
-    window.addEventListener('resize', ()=>{ try{ map.invalidateSize(false); }catch(_){} });
+    setTimeout(() => { try { map.invalidateSize(false); } catch (_) { } }, 150);
+    window.addEventListener('resize', () => { try { map.invalidateSize(false); } catch (_) { } });
   }
-  mapReady = true; mapReadyResolvers.forEach(r=>r()); mapReadyResolvers=[];
+  mapReady = true; mapReadyResolvers.forEach(r => r()); mapReadyResolvers = [];
 }
 const hasMapEl = !!document.getElementById('map');
-if(hasMapEl){ initMap(); }
+if (hasMapEl) { initMap(); }
 
 // Leaflet tile fallback chain
-function addLeafletTiles(){
+function addLeafletTiles() {
   const providers = [
-    { url:'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', attr:'&copy; OpenStreetMap' },
-    { url:'https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png', attr:'&copy; OpenStreetMap contributors, HOT' },
-    { url:'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png', attr:'&copy; OpenStreetMap & CARTO' }
+    { url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', attr: '&copy; OpenStreetMap' },
+    { url: 'https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png', attr: '&copy; OpenStreetMap contributors, HOT' },
+    { url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}.png', attr: '&copy; OpenStreetMap & CARTO' }
   ];
   let i = 0; let layer;
-  const tryNext = ()=>{
-    if(layer) { try{ map.removeLayer(layer); }catch(_){} }
-    if(i>=providers.length) return;
+  const tryNext = () => {
+    if (layer) { try { map.removeLayer(layer); } catch (_) { } }
+    if (i >= providers.length) return;
     const p = providers[i++];
-    layer = L.tileLayer(p.url, {maxZoom:19, attribution:p.attr});
-    layer.on('tileerror', ()=>{ tryNext(); });
-    let loaded=false; layer.on('load', ()=>{ loaded=true; });
+    layer = L.tileLayer(p.url, { maxZoom: 19, attribution: p.attr });
+    layer.on('tileerror', () => { tryNext(); });
+    let loaded = false; layer.on('load', () => { loaded = true; });
     layer.addTo(map);
-    setTimeout(()=>{ if(!loaded) tryNext(); }, 2000);
+    setTimeout(() => { if (!loaded) tryNext(); }, 2000);
   };
   tryNext();
 }
 
-function goldIcon(){
-  if(!useGmaps){
+function goldIcon() {
+  if (!useGmaps) {
     return L.divIcon({
-      className:'',
-      html:`<div style="background:#d4af37;border:2px solid #b7962f;width:16px;height:16px;border-radius:50%;box-shadow:0 0 0 2px rgba(0,0,0,.4)"></div>`,
-      iconSize:[16,16]
+      className: '',
+      html: `<div style="background:#d4af37;border:2px solid #b7962f;width:16px;height:16px;border-radius:50%;box-shadow:0 0 0 2px rgba(0,0,0,.4)"></div>`,
+      iconSize: [16, 16]
     });
   }
   // Google Maps SVG path marker
@@ -244,66 +244,66 @@ function goldIcon(){
   };
 }
 
-function renderMarkers(list){
-  if(!mapReady) return; // will be rendered on next actions
-  if(useGmaps){
-    gMarkers.forEach(m=>m.map = null);
-    gMarkers=[];
-    list.forEach(v=>{
+function renderMarkers(list) {
+  if (!mapReady) return; // will be rendered on next actions
+  if (useGmaps) {
+    gMarkers.forEach(m => m.map = null);
+    gMarkers = [];
+    list.forEach(v => {
       const el = document.createElement('div');
-      el.style.width='16px'; el.style.height='16px'; el.style.borderRadius='50%';
-      el.style.background='#d4af37'; el.style.border='2px solid #b7962f'; el.style.boxShadow='0 0 0 2px rgba(0,0,0,.4)';
+      el.style.width = '16px'; el.style.height = '16px'; el.style.borderRadius = '50%';
+      el.style.background = '#d4af37'; el.style.border = '2px solid #b7962f'; el.style.boxShadow = '0 0 0 2px rgba(0,0,0,.4)';
       const marker = new google.maps.marker.AdvancedMarkerElement({
-        position:{lat:v.location.lat, lng:v.location.lng},
+        position: { lat: v.location.lat, lng: v.location.lng },
         map,
         content: el,
-        title: v.title||v.type
+        title: v.title || v.type
       });
-      marker.addListener('gmp-click', ()=> selectVehicle(v));
+      marker.addListener('gmp-click', () => selectVehicle(v));
       gMarkers.push(marker);
     });
     return;
   }
-  if(!markersLayer){ markersLayer = L.layerGroup().addTo(map); }
+  if (!markersLayer) { markersLayer = L.layerGroup().addTo(map); }
   markersLayer.clearLayers();
-  list.forEach(v=>{
-    const m = L.marker([v.location.lat, v.location.lng], {icon: goldIcon()}).addTo(markersLayer);
-    m.bindPopup(`<strong>${v.title||v.type}</strong><br/>${(v.distanceKm||0).toFixed(2)} km • ₹${v.price}${v.available?'':' (busy)'}`);
-    m.on('click', ()=> selectVehicle(v));
+  list.forEach(v => {
+    const m = L.marker([v.location.lat, v.location.lng], { icon: goldIcon() }).addTo(markersLayer);
+    m.bindPopup(`<strong>${v.title || v.type}</strong><br/>${(v.distanceKm || 0).toFixed(2)} km • ₹${v.price}${v.available ? '' : ' (busy)'}`);
+    m.on('click', () => selectVehicle(v));
   });
 }
 
-function getCenterLatLng(){
-  if(useGmaps){ const c = map.getCenter(); return {lat:c.lat(), lng:c.lng()}; }
-  const c = map.getCenter(); return {lat:c.lat, lng:c.lng};
+function getCenterLatLng() {
+  if (useGmaps) { const c = map.getCenter(); return { lat: c.lat(), lng: c.lng() }; }
+  const c = map.getCenter(); return { lat: c.lat, lng: c.lng };
 }
 
-function centerTo(lat,lng){
-  if(!mapReady) return; // ignore until map is ready
-  if(useGmaps){ map.setCenter({lat,lng}); } else { map.setView([lat,lng], Math.max(map.getZoom(), 13)); }
+function centerTo(lat, lng) {
+  if (!mapReady) return; // ignore until map is ready
+  if (useGmaps) { map.setCenter({ lat, lng }); } else { map.setView([lat, lng], Math.max(map.getZoom(), 13)); }
   // persistent my-location marker
-  if(useGmaps){
-    if(myLocMarker) myLocMarker.map = null;
+  if (useGmaps) {
+    if (myLocMarker) myLocMarker.map = null;
     const el = document.createElement('div');
-    el.style.width='14px'; el.style.height='14px'; el.style.borderRadius='50%'; el.style.background='#00aaff'; el.style.border='2px solid #fff';
-    myLocMarker = new google.maps.marker.AdvancedMarkerElement({position:{lat,lng}, map, content: el, title:'You are here'});
+    el.style.width = '14px'; el.style.height = '14px'; el.style.borderRadius = '50%'; el.style.background = '#00aaff'; el.style.border = '2px solid #fff';
+    myLocMarker = new google.maps.marker.AdvancedMarkerElement({ position: { lat, lng }, map, content: el, title: 'You are here' });
   } else {
-    if(!myLocLayer){ myLocLayer = L.layerGroup().addTo(map); }
-    if(myLocMarker) myLocLayer.removeLayer(myLocMarker);
-    myLocMarker = L.circleMarker([lat,lng], {radius:7, color:'#fff', weight:2, fillColor:'#00aaff', fillOpacity:0.9}).addTo(myLocLayer);
+    if (!myLocLayer) { myLocLayer = L.layerGroup().addTo(map); }
+    if (myLocMarker) myLocLayer.removeLayer(myLocMarker);
+    myLocMarker = L.circleMarker([lat, lng], { radius: 7, color: '#fff', weight: 2, fillColor: '#00aaff', fillOpacity: 0.9 }).addTo(myLocLayer);
   }
 }
 
-function selectVehicle(v){
+function selectVehicle(v) {
   selectedVehicle = v;
   const el = document.getElementById('summary-content');
   const soon = suggestAlternateSlot(v);
   el.innerHTML = `
     <div class="card">
-      <h4>${v.title||v.type}</h4>
+      <h4>${v.title || v.type}</h4>
       <small>${v.type.toUpperCase()} • ₹${v.price}/hr</small>
-      <div style="margin-top:6px;color:#9aa3ad">${v.available?'Available now':'Busy'}</div>
-      <div style="margin-top:6px">Distance: ${(v.distanceKm||haversineKm(getCenterLatLng(), v.location)).toFixed(2)} km</div>
+      <div style="margin-top:6px;color:#9aa3ad">${v.available ? 'Available now' : 'Busy'}</div>
+      <div style="margin-top:6px">Distance: ${(v.distanceKm || haversineKm(getCenterLatLng(), v.location)).toFixed(2)} km</div>
     </div>
   `;
   document.getElementById('book-btn').disabled = false;
@@ -311,7 +311,7 @@ function selectVehicle(v){
 }
 
 // Fetch and realtime updates
-async function loadVehicles(){
+async function loadVehicles() {
   vehicles = await fetchVehicles();
   renderMarkers(vehicles);
 }
@@ -319,7 +319,7 @@ async function loadVehicles(){
 
 // Search & recommendations
 const form = document.getElementById('search-form');
-form?.addEventListener('submit', (e)=>{
+form?.addEventListener('submit', (e) => {
   e.preventDefault();
   const maxKm = Number(document.getElementById('distance-filter').value);
   const type = document.getElementById('type-filter').value;
@@ -327,37 +327,37 @@ form?.addEventListener('submit', (e)=>{
 
   const user = { lat: map.getCenter().lat, lng: map.getCenter().lng };
   let list = nearestVehicles(user, vehicles, maxKm);
-  if(type!=='any') list = list.filter(v=>v.type===type);
-  if(price==='low') list.sort((a,b)=>a.price-b.price);
-  if(price==='high') list.sort((a,b)=>b.price-a.price);
+  if (type !== 'any') list = list.filter(v => v.type === type);
+  if (price === 'low') list.sort((a, b) => a.price - b.price);
+  if (price === 'high') list.sort((a, b) => b.price - a.price);
 
   renderMarkers(list);
   renderRecommendations(list);
 });
 
-function renderRecommendations(list){
+function renderRecommendations(list) {
   const root = document.getElementById('recommendations');
-  if(!root) return;
-  root.innerHTML='';
-  list.slice(0,6).forEach(v=>{
+  if (!root) return;
+  root.innerHTML = '';
+  list.slice(0, 6).forEach(v => {
     const card = document.createElement('div');
-    card.className='card';
-    card.innerHTML = `<h4>${v.title||v.type}</h4><small>${v.distanceKm?.toFixed(2)||'—'} km • ₹${v.price}</small>`;
-    card.addEventListener('click', ()=> selectVehicle(v));
+    card.className = 'card';
+    card.innerHTML = `<h4>${v.title || v.type}</h4><small>${v.distanceKm?.toFixed(2) || '—'} km • ₹${v.price}</small>`;
+    card.addEventListener('click', () => selectVehicle(v));
     root.appendChild(card);
   });
 }
 
 // Quick chips
-Array.from(document.querySelectorAll('.chip')).forEach(ch=>{
-  ch.addEventListener('click',()=>{
-    Array.from(document.querySelectorAll('.chip')).forEach(c=>c.classList.remove('active'));
+Array.from(document.querySelectorAll('.chip')).forEach(ch => {
+  ch.addEventListener('click', () => {
+    Array.from(document.querySelectorAll('.chip')).forEach(c => c.classList.remove('active'));
     ch.classList.add('active');
     const user = { lat: map.getCenter().lat, lng: map.getCenter().lng };
     let list = nearestVehicles(user, vehicles, Number(document.getElementById('distance-filter').value));
     const mode = ch.dataset.reco;
-    if(mode==='cheapest') list.sort((a,b)=>a.price-b.price);
-    if(mode==='soon') list.sort((a,b)=>(a.waitMins||0)-(b.waitMins||0));
+    if (mode === 'cheapest') list.sort((a, b) => a.price - b.price);
+    if (mode === 'soon') list.sort((a, b) => (a.waitMins || 0) - (b.waitMins || 0));
     renderMarkers(list);
     renderRecommendations(list);
   });
@@ -365,8 +365,8 @@ Array.from(document.querySelectorAll('.chip')).forEach(ch=>{
 
 // Booking
 const bookBtn = document.getElementById('book-btn');
-bookBtn?.addEventListener('click', async ()=>{
-  if(!selectedVehicle) return;
+bookBtn?.addEventListener('click', async () => {
+  if (!selectedVehicle) return;
   const booking = {
     vehicleId: selectedVehicle.id,
     price: selectedVehicle.price,
@@ -379,74 +379,74 @@ bookBtn?.addEventListener('click', async ()=>{
 });
 
 // Register service worker
-if('serviceWorker' in navigator){
-  window.addEventListener('load', ()=>{
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js');
   })
 }
 
 // Geolocation
 const locateBtn = document.getElementById('locate-btn');
-if(locateBtn){
-  locateBtn.addEventListener('click', ()=>{
-    if(!navigator.geolocation){
+if (locateBtn) {
+  locateBtn.addEventListener('click', () => {
+    if (!navigator.geolocation) {
       alert('Geolocation not supported');
       return;
     }
     locateBtn.disabled = true;
-    navigator.geolocation.getCurrentPosition(pos=>{
-      const {latitude:lat, longitude:lng} = pos.coords;
-      centerTo(lat,lng);
+    navigator.geolocation.getCurrentPosition(pos => {
+      const { latitude: lat, longitude: lng } = pos.coords;
+      centerTo(lat, lng);
       // Re-run nearest search based on new center
       const user = { lat, lng };
       let list = nearestVehicles(user, vehicles, Number(document.getElementById('distance-filter').value));
       renderMarkers(list);
       renderRecommendations(list);
       locateBtn.disabled = false;
-    }, err=>{
-      alert('Could not get location: '+ (err?.message||'unknown error'));
+    }, err => {
+      alert('Could not get location: ' + (err?.message || 'unknown error'));
       locateBtn.disabled = false;
-    }, {enableHighAccuracy:true, timeout:8000, maximumAge:2000});
+    }, { enableHighAccuracy: true, timeout: 8000, maximumAge: 2000 });
   });
 }
 
 // Try to locate on load automatically (once)
-if(hasMapEl){
-  setTimeout(()=>{
-    if(!navigator.geolocation) return;
-    navigator.geolocation.getCurrentPosition(async pos=>{
-      const {latitude:lat, longitude:lng} = pos.coords;
+if (hasMapEl) {
+  setTimeout(() => {
+    if (!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(async pos => {
+      const { latitude: lat, longitude: lng } = pos.coords;
       await waitForMap();
-      centerTo(lat,lng);
-      const user = {lat, lng};
+      centerTo(lat, lng);
+      const user = { lat, lng };
       let list = nearestVehicles(user, vehicles, Number(document.getElementById('distance-filter')?.value || 2));
       renderMarkers(list);
       renderRecommendations(list);
-    }, ()=>{}, {enableHighAccuracy:true, timeout:4000, maximumAge:2000});
+    }, () => { }, { enableHighAccuracy: true, timeout: 4000, maximumAge: 2000 });
   }, 1200);
 
   // Fetch and realtime updates (only when map present)
-  async function loadVehiclesSafe(){
+  async function loadVehiclesSafe() {
     vehicles = await fetchVehicles();
     renderMarkers(vehicles);
   }
   loadVehiclesSafe();
-  subscribeVehicleUpdates(vs=>{ vehicles = vs; renderMarkers(vehicles); });
+  subscribeVehicleUpdates(vs => { vehicles = vs; renderMarkers(vehicles); });
 }
 
 // Hero parallax (landing only)
 const heroParallax = document.getElementById('hero-parallax');
-if(heroParallax){
+if (heroParallax) {
   const maxShift = 18; // px
-  const onScroll = ()=>{
+  const onScroll = () => {
     const rect = heroParallax.getBoundingClientRect();
-    const vh = Math.max(document.documentElement.clientHeight, window.innerHeight||0);
+    const vh = Math.max(document.documentElement.clientHeight, window.innerHeight || 0);
     // progress in viewport from 0 (top just entering) to 1 (just leaving)
-    const mid = rect.top + rect.height/2;
+    const mid = rect.top + rect.height / 2;
     const progress = 1 - Math.min(Math.max(mid / vh, 0), 1);
-    const y = Math.round((progress-0.5) * 2 * maxShift) / 1;
+    const y = Math.round((progress - 0.5) * 2 * maxShift) / 1;
     heroParallax.style.transform = `translate3d(0, ${y}px, 0)`;
   };
   onScroll();
-  window.addEventListener('scroll', onScroll, {passive:true});
+  window.addEventListener('scroll', onScroll, { passive: true });
 }

@@ -1,5 +1,5 @@
-const STATIC_CACHE='availo-static-v9';
-const DYNAMIC_CACHE='availo-dynamic-v9';
+const STATIC_CACHE='availo-static-v10';
+const DYNAMIC_CACHE='availo-dynamic-v10';
 // Use relative asset keys so the worker works under subpaths (e.g., GitHub Pages project sites)
 const ASSETS=[
   './',
@@ -53,8 +53,9 @@ self.addEventListener('fetch',e=>{
     return;
   }
 
-  // Cache-first for known static assets
-  if(key && ASSETS.includes('./' + key.replace(/^\.\//,''))){
+  // Cache-first for known static assets ONLY when there is no querystring.
+  // This ensures versioned URLs like styles.css?v=2 bypass stale cache.
+  if(!url.search && key && ASSETS.includes('./' + key.replace(/^\.\//,''))){
     e.respondWith(caches.match(e.request).then(r=> r || fetch(e.request).then(res=>{
       const copy = res.clone(); caches.open(STATIC_CACHE).then(c=>c.put(e.request, copy)); return res;
     })).catch(()=>caches.match('./offline.html')));

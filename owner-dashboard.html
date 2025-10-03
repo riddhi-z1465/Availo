@@ -15,11 +15,11 @@
       theme: {
         extend: {
           colors: {
-            bg: '#0b0b0d',
-            panel: '#111318',
-            muted: '#9aa3ad',
-            gold: '#d4af37',
-            goldDark: '#b7962f'
+            bg: '#ffffff',
+            panel: '#ffffff',
+            muted: '#4b5563',
+            gold: '#FFD700',
+            goldDark: '#E6C200'
           },
           boxShadow: {
             gold: '0 0 0 2px rgba(212,175,55,.25)'
@@ -30,60 +30,66 @@
           }
         }
       }
-    }
+    };
   </script>
   <style>
-    body { font-family: Inter, ui-sans-serif, system-ui; }
-    .gold-outline { border: 1px solid #d4af37; color:#d4af37 }
-    .gold-outline:hover { background: rgba(212,175,55,.1); }
+    body { font-family: Inter, ui-sans-serif, system-ui; background-color: #FFFFFF; color: #1A1A1A; }
+    .gold-outline { border: 1px solid #FFD700; color:#1A1A1A }
+    .gold-outline:hover { background: rgba(255,215,0,.12); }
     .scroll-smooth { scroll-behavior: smooth; }
     /* Loading spinner */
-    @keyframes pulseRing { 0% { box-shadow: 0 0 0 0 rgba(212,175,55,.5);} 70% {box-shadow: 0 0 0 16px rgba(212,175,55,0);} 100% {box-shadow: 0 0 0 0 rgba(212,175,55,0);} }
+    @keyframes pulseRing { 0% { box-shadow: 0 0 0 0 rgba(255,215,0,.5);} 70% {box-shadow: 0 0 0 16px rgba(255,215,0,0);} 100% {box-shadow: 0 0 0 0 rgba(255,215,0,0);} }
+    /* Update components to light theme */
+    .bg-panel { background-color: #FFFFFF; }
+    .border-neutral-200 { border-color: #D1D5DB; }
+    .text-muted { color: #6B7280; }
+    .bg-gold { background-color: #FFD700; }
+    .bg-goldDark { background-color: #E6C200; }
   </style>
 </head>
-<body class="h-full bg-bg text-white scroll-smooth">
+<body class="h-full bg-white text-[#1A1A1A] scroll-smooth">
   <!-- Loading overlay -->
-  <div id="loader" class="fixed inset-0 z-50 flex items-center justify-center bg-bg">
+  <div id="loader" class="fixed inset-0 z-50 flex items-center justify-center bg-white/80">
     <div class="w-12 h-12 rounded-full border-2 border-gold border-t-transparent animate-spin" style="animation-duration:1s"></div>
   </div>
 
   <!-- Navbar -->
-  <header class="sticky top-0 z-40 border-b border-neutral-800/70 bg-bg/80 backdrop-blur">
+  <header class="sticky top-0 z-40 border-b border-neutral-200 bg-white/90 backdrop-blur">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-      <a href="./index.html" class="flex items-center gap-2">
+      <a href="./index.html" class="flex items-center gap-2 text-[#1A1A1A]">
         <img src="./assets/logo.svg" alt="Availo" class="h-7 w-7">
         <span class="font-poppins font-semibold tracking-wide">Availo</span>
       </a>
       <nav class="hidden md:flex items-center gap-6 text-sm">
-        <a href="#" class="text-white/90 hover:text-gold transition">Dashboard</a>
-        <a href="#vehicles" class="text-white/60 hover:text-gold transition">My Vehicles</a>
-        <a href="#bookings" class="text-white/60 hover:text-gold transition">Bookings</a>
-        <a href="#earnings" class="text-white/60 hover:text-gold transition">Earnings / Transactions</a>
-        <a href="#analytics" class="text-white/60 hover:text-gold transition">Analytics / Reports</a>
-        <a href="#notifications" class="text-white/60 hover:text-gold transition">Notifications</a>
+        <a href="#" class="text-gray-800 hover:text-gold transition">Dashboard</a>
+        <a href="#vehicles" class="text-gray-600 hover:text-gold transition">My Vehicles</a>
+        <a href="#bookings" class="text-gray-600 hover:text-gold transition">Bookings</a>
+        <a href="#earnings" class="text-gray-600 hover:text-gold transition">Earnings / Transactions</a>
+        <a href="#analytics" class="text-gray-600 hover:text-gold transition">Analytics / Reports</a>
+        <a href="#notifications" class="text-gray-600 hover:text-gold transition">Notifications</a>
       </nav>
       <div class="flex items-center gap-2">
         <button id="logoutBtn" class="px-3 py-1.5 rounded-md gold-outline text-sm transition">Logout</button>
-        <button class="md:hidden p-2 rounded hover:bg-white/5" id="menuBtn">☰</button>
+        <button class="md:hidden p-2 rounded hover:bg-gray-100" id="menuBtn">☰</button>
       </div>
     </div>
     <!-- Mobile tabs -->
-    <div id="mobileTabs" class="md:hidden hidden border-t border-neutral-800/70">
+    <div id="mobileTabs" class="md:hidden hidden border-t border-neutral-200 bg-white">
       <nav class="px-4 py-3 flex flex-wrap gap-4 text-sm">
-        <a href="#" class="text-white/90">Dashboard</a>
-        <a href="#vehicles" class="text-white/70">My Vehicles</a>
-        <a href="#bookings" class="text-white/70">Bookings</a>
-        <a href="#earnings" class="text-white/70">Earnings / Transactions</a>
-        <a href="#analytics" class="text-white/70">Analytics / Reports</a>
-        <a href="#notifications" class="text-white/70">Notifications</a>
+        <a href="#" class="text-gray-800">Dashboard</a>
+        <a href="#vehicles" class="text-gray-600">My Vehicles</a>
+        <a href="#bookings" class="text-gray-600">Bookings</a>
+        <a href="#earnings" class="text-gray-600">Earnings / Transactions</a>
+        <a href="#analytics" class="text-gray-600">Analytics / Reports</a>
+        <a href="#notifications" class="text-gray-600">Notifications</a>
       </nav>
     </div>
   </header>
 
   <!-- Header section -->
   <section class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-8">
-    <h1 class="text-2xl sm:text-3xl font-semibold">My Vehicles</h1>
-    <p class="text-muted mt-1">Manage your fleet, bookings, and earnings with ease.</p>
+    <h1 class="text-2xl sm:text-3xl font-semibold text-[#1A1A1A]">My Vehicles</h1>
+    <p class="text-gray-600 mt-1">Manage your fleet, bookings, and earnings with ease.</p>
   </section>
 
   <main class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pb-16 grid lg:grid-cols-12 gap-6">
@@ -105,10 +111,10 @@
       <!-- Bookings table -->
       <section id="bookings" class="space-y-4">
         <h2 class="text-xl font-semibold">Bookings</h2>
-        <div class="overflow-hidden rounded-xl border border-neutral-800/70 bg-panel">
+        <div class="overflow-hidden rounded-xl border border-neutral-200 bg-white">
           <div class="overflow-x-auto">
             <table class="min-w-full text-sm">
-              <thead class="bg-black/40 text-white/70">
+              <thead class="bg-gray-50 text-gray-600">
                 <tr>
                   <th class="text-left px-4 py-3">Customer</th>
                   <th class="text-left px-4 py-3">Vehicle</th>
@@ -117,7 +123,7 @@
                   <th class="text-left px-4 py-3">Status</th>
                 </tr>
               </thead>
-              <tbody id="bookingBody" class="divide-y divide-neutral-800/70">
+              <tbody id="bookingBody" class="divide-y divide-neutral-200">
                 <!-- Rows via JS -->
               </tbody>
             </table>
@@ -129,13 +135,13 @@
       <section id="earnings" class="space-y-4">
         <h2 class="text-xl font-semibold">Earnings</h2>
         <div class="grid sm:grid-cols-3 gap-4">
-          <div class="rounded-xl border border-neutral-800/70 bg-panel p-5">
+          <div class="rounded-xl border border-neutral-200 bg-white p-5">
             <div class="text-muted text-xs">Total Earnings</div>
             <div id="earningsTotal" class="text-2xl mt-1 font-semibold">₹0</div>
           </div>
-          <div class="sm:col-span-2 rounded-xl border border-neutral-800/70 bg-panel p-5">
-            <div class="text-muted text-xs mb-2">Last 7 days</div>
-            <div class="h-40 w-full rounded-md bg-[linear-gradient(180deg,#1a1d23,transparent)] border border-neutral-800/70 flex items-end gap-1 p-2">
+          <div class="sm:col-span-2 rounded-xl border border-neutral-200 bg-white p-5">
+            <div class="text-gray-600 text-xs mb-2">Last 7 days</div>
+            <div class="h-40 w-full rounded-md bg-[linear-gradient(180deg,#f3f4f6,transparent)] border border-neutral-200 flex items-end gap-1 p-2">
               <!-- placeholder bars -->
               <div class="flex-1 bg-gold/30 hover:bg-gold/50 transition h-4 rounded"></div>
               <div class="flex-1 bg-gold/30 hover:bg-gold/50 transition h-8 rounded"></div>
@@ -152,7 +158,7 @@
       <!-- Map placeholder -->
       <section id="map" class="space-y-4">
         <h2 class="text-xl font-semibold">Vehicle Locations</h2>
-        <div class="rounded-xl border border-neutral-800/70 bg-panel p-3">
+        <div class="rounded-xl border border-neutral-200 bg-white p-3">
           <div class="h-64 w-full rounded-lg bg-[url('https://static.vecteezy.com/system/resources/previews/002/002/382/non_2x/dark-world-map-with-continents-free-vector.jpg')] bg-cover bg-center opacity-80"></div>
         </div>
       </section>
@@ -160,9 +166,9 @@
 
     <!-- Notifications sidebar -->
     <aside id="notifications" class="lg:col-span-3 space-y-4">
-      <div class="rounded-xl border border-neutral-800/70 bg-panel p-5">
+      <div class="rounded-xl border border-neutral-200 bg-white p-5">
         <h3 class="font-semibold mb-3">Notifications</h3>
-        <ul id="notifList" class="space-y-2 text-sm text-white/80">
+        <ul id="notifList" class="space-y-2 text-sm text-gray-700">
           <!-- Items via JS -->
         </ul>
       </div>
@@ -171,32 +177,32 @@
 
   <!-- Analytics placeholder -->
   <section id="analytics" class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pb-16">
-    <div class="rounded-xl border border-neutral-800/70 bg-panel p-5">
+    <div class="rounded-xl border border-neutral-200 bg-white p-5">
       <h2 class="text-xl font-semibold mb-2">Analytics / Reports</h2>
-      <p class="text-muted">Charts and detailed reports coming soon.</p>
+      <p class="text-gray-600">Charts and detailed reports coming soon.</p>
     </div>
   </section>
 
   <!-- Support placeholder -->
   <section id="support" class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pb-16">
-    <div class="rounded-xl border border-neutral-800/70 bg-panel p-5">
+    <div class="rounded-xl border border-neutral-200 bg-white p-5">
       <h2 class="text-xl font-semibold mb-2">Support / Help</h2>
-      <p class="text-muted">Find FAQs, open a support ticket, or contact us.</p>
+      <p class="text-gray-600">Find FAQs, open a support ticket, or contact us.</p>
     </div>
   </section>
 
   <!-- Add Vehicle Modal -->
   <div id="vehicleModal" class="fixed inset-0 z-50 hidden">
-    <div class="absolute inset-0 bg-black/70"></div>
-    <div class="relative mx-auto mt-24 w-[92%] max-w-xl rounded-xl border border-neutral-800/70 bg-panel p-6">
+    <div class="absolute inset-0 bg-black/30"></div>
+    <div class="relative mx-auto mt-24 w-[92%] max-w-xl rounded-xl border border-neutral-200 bg-white p-6">
       <div class="flex items-center justify-between">
         <h3 class="text-lg font-semibold">Add Vehicle</h3>
-        <button id="closeModal" class="text-white/60 hover:text-white">✕</button>
+        <button id="closeModal" class="text-gray-500 hover:text-gray-700">✕</button>
       </div>
       <form id="vehicleForm" class="grid sm:grid-cols-2 gap-4 mt-4 text-sm">
         <div>
-          <label class="block text-white/70 mb-1">Vehicle Type</label>
-          <select id="vType" class="w-full bg-black/30 border border-neutral-800/70 rounded-md p-2 focus:outline-none focus:ring-1 focus:ring-gold">
+          <label class="block text-gray-700 mb-1">Vehicle Type</label>
+          <select id="vType" class="w-full bg-white border border-neutral-300 rounded-md p-2 focus:outline-none focus:ring-1 focus:ring-gold">
             <option value="Car">Car</option>
             <option value="Bike">Bike</option>
             <option value="Scooter">Scooter</option>
@@ -204,27 +210,27 @@
           </select>
         </div>
         <div>
-          <label class="block text-white/70 mb-1">Model</label>
-          <input id="vModel" type="text" placeholder="City Hatch" class="w-full bg-black/30 border border-neutral-800/70 rounded-md p-2 focus:outline-none focus:ring-1 focus:ring-gold" required>
+          <label class="block text-gray-700 mb-1">Model</label>
+          <input id="vModel" type="text" placeholder="City Hatch" class="w-full bg-white border border-neutral-300 rounded-md p-2 focus:outline-none focus:ring-1 focus:ring-gold" required>
         </div>
         <div>
-          <label class="block text-white/70 mb-1">Reg No.</label>
-          <input id="vReg" type="text" placeholder="MH 01 AB 1234" class="w-full bg-black/30 border border-neutral-800/70 rounded-md p-2" required>
+          <label class="block text-gray-700 mb-1">Reg No.</label>
+          <input id="vReg" type="text" placeholder="MH 01 AB 1234" class="w-full bg-white border border-neutral-300 rounded-md p-2" required>
         </div>
         <div>
-          <label class="block text-white/70 mb-1">Price (₹/hr)</label>
-          <input id="vPrice" type="number" min="0" step="10" placeholder="150" class="w-full bg-black/30 border border-neutral-800/70 rounded-md p-2" required>
+          <label class="block text-gray-700 mb-1">Price (₹/hr)</label>
+          <input id="vPrice" type="number" min="0" step="10" placeholder="150" class="w-full bg-white border border-neutral-300 rounded-md p-2" required>
         </div>
         <div class="sm:col-span-2">
-          <label class="block text-white/70 mb-1">Upload Image</label>
-          <input id="vImg" type="file" accept="image/*" class="w-full text-white/70" />
+          <label class="block text-gray-700 mb-1">Upload Image</label>
+          <input id="vImg" type="file" accept="image/*" class="w-full text-gray-700" />
         </div>
         <div class="sm:col-span-2">
-          <label class="block text-white/70 mb-1">Availability Time</label>
-          <input id="vAvail" type="datetime-local" class="w-full bg-black/30 border border-neutral-800/70 rounded-md p-2" />
+          <label class="block text-gray-700 mb-1">Availability Time</label>
+          <input id="vAvail" type="datetime-local" class="w-full bg-white border border-neutral-300 rounded-md p-2" />
         </div>
         <div class="sm:col-span-2 flex justify-end gap-2 pt-2">
-          <button type="button" id="cancelModal" class="px-4 py-2 rounded-md bg-white/5 hover:bg-white/10">Cancel</button>
+          <button type="button" id="cancelModal" class="px-4 py-2 rounded-md bg-gray-100 hover:bg-gray-200">Cancel</button>
           <button type="submit" class="px-4 py-2 rounded-md bg-gold hover:bg-goldDark text-black font-medium">Save</button>
         </div>
       </form>
@@ -273,7 +279,7 @@
     }
     function createCard(v){
       const div = document.createElement('div');
-      div.className = 'rounded-xl overflow-hidden border border-neutral-800/70 bg-panel hover:shadow-gold transition';
+      div.className = 'rounded-xl overflow-hidden border border-neutral-200 bg-white hover:shadow-gold transition';
       div.innerHTML = `
         <div class="h-40 w-full bg-cover bg-center" style="background-image:url('${v.img||''}')"></div>
         <div class="p-4 space-y-2">
@@ -281,9 +287,9 @@
             <h3 class="font-medium">${v.name}</h3>
             <span class="text-xs px-2 py-1 rounded-full border ${badgeClass(v.status)}">${v.status}</span>
           </div>
-          <div class="text-sm text-white/80">₹${v.price}/hr • ${v.location}</div>
+          <div class="text-sm text-gray-700">₹${v.price}/hr • ${v.location}</div>
           <div class="flex gap-2 pt-2">
-            <button class="px-3 py-1.5 rounded-md bg-white/5 hover:bg-white/10 text-sm">Edit</button>
+            <button class="px-3 py-1.5 rounded-md bg-gray-100 hover:bg-gray-200 text-sm">Edit</button>
             <button data-toggle class="px-3 py-1.5 rounded-md bg-gold text-black hover:bg-goldDark text-sm">Toggle Availability</button>
           </div>
         </div>`;
@@ -307,7 +313,7 @@
       tbody.innerHTML='';
       for(const b of bookings){
         const tr = document.createElement('tr');
-        const statusClass = b.status==='Upcoming' ? 'text-gold' : 'text-white/80';
+        const statusClass = b.status==='Upcoming' ? 'text-gold' : 'text-gray-700';
         tr.innerHTML = `
           <td class="px-4 py-3">${b.customer}</td>
           <td class="px-4 py-3">${b.vehicle}</td>
@@ -331,7 +337,7 @@
     notifications.forEach(n=>{
       const li = document.createElement('li');
       li.textContent = n;
-      li.className = 'px-3 py-2 rounded-md bg-white/5';
+      li.className = 'px-3 py-2 rounded-md bg-gray-100';
       notifList.appendChild(li);
     });
 

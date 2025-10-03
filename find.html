@@ -225,6 +225,7 @@
     const map = L.map('map',{zoomControl:true}).setView([19.076,72.878], 12);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19, attribution:'&copy; OpenStreetMap'}).addTo(map);
     const markersLayer = L.layerGroup().addTo(map);
+    let miniMap; // detail modal mini map instance
 
     function goldIcon(){
       return L.divIcon({ className:'', html:`<div style="background:#d4af37;border:2px solid #b7962f;width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 2px rgba(0,0,0,.4)"></div>`, iconSize:[16,16] });
@@ -294,6 +295,24 @@
       document.getElementById('dRating').textContent = v.rating;
       document.getElementById('dReviews').textContent = `${v.reviews} reviews`;
       document.getElementById('dBreakdown').textContent = 'Base fare + time component (placeholder)';
+
+      // Init/refresh mini map for pickup & drop-off
+      try { if (miniMap) { miniMap.remove(); miniMap = null; } } catch(_){}
+      // delay slightly to ensure modal layout is painted for correct map sizing
+      setTimeout(()=>{
+        miniMap = L.map('dMiniMap',{
+          zoomControl:false,
+          attributionControl:false,
+          dragging:false,
+          scrollWheelZoom:false,
+          doubleClickZoom:false,
+          boxZoom:false,
+          keyboard:false
+        });
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(miniMap);
+        miniMap.setView(v.loc, 14);
+        L.marker(v.loc,{icon:goldIcon()}).addTo(miniMap);
+      }, 50);
     }
     document.getElementById('dClose').addEventListener('click', ()=> document.getElementById('detailModal').classList.add('hidden'));
 

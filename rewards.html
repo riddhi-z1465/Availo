@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Availo — Rewards & Offers</title>
+  <meta name="theme-color" content="#0b0b0d" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./assets/logo.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./rewards.css" />
+</head>
+<body>
+  <!-- Loader -->
+  <div id="loader" class="loader">
+    <div class="spinner"></div>
+    <div class="logo-text">Availo</div>
+  </div>
+
+  <!-- Navbar (same structure as site) -->
+  <header class="navbar">
+    <div class="brand">
+      <img src="./assets/logo.svg" alt="Availo" />
+      <span>Availo</span>
+    </div>
+    <button id="nav-toggle" class="nav-toggle">☰</button>
+    <nav>
+      <ul id="nav-links" class="nav-links">
+        <li><a href="./index.html">Home</a></li>
+        <li><a href="./find.html">Find Vehicles</a></li>
+        <li><a href="./owner-dashboard.html">Owner</a></li>
+        <li><a class="active" href="./rewards.html">Rewards</a></li>
+        <li><a href="./profile.html">Account</a></li>
+      </ul>
+    </nav>
+    <div class="role-switch">
+      <button id="role-user" class="btn btn-ghost active">User</button>
+      <button id="role-owner" class="btn btn-ghost">Owner</button>
+      <div class="nav-profile" id="nav-profile-wrap" style="display:none">
+        <button id="nav-profile-btn" class="avatar-btn" aria-haspopup="true" aria-expanded="false" title="Account">
+          <img alt="Profile"/>
+        </button>
+        <div id="nav-profile-menu" class="dropdown-menu" role="menu" aria-hidden="true">
+          <a href="./profile.html" class="dropdown-item"><span>My Profile</span></a>
+          <a href="./settings.html" class="dropdown-item"><span>Settings</span></a>
+          <a href="./help.html" class="dropdown-item"><span>Help / Support</span></a>
+          <div class="dropdown-sep"></div>
+          <button id="nav-logout" class="dropdown-item danger" type="button"><span>Logout</span></button>
+        </div>
+      </div>
+      <button id="auth-btn" class="btn btn-gold">Sign In</button>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="section rewards-hero">
+    <div class="container rewards-hero__grid">
+      <div class="rewards-hero__content">
+        <h1>Your Rides. Your Rewards.</h1>
+        <p class="muted">Earn points every time you ride with Availo and unlock exclusive offers.</p>
+        <div class="btns">
+          <a href="./find.html" class="btn btn-gold">Book a Ride</a>
+          <a href="#dashboard" class="btn btn-outline">View Rewards</a>
+        </div>
+      </div>
+      <div class="rewards-hero__visual" aria-hidden="true">
+        <div class="coin-banner">
+          <div class="coin c1"></div>
+          <div class="coin c2"></div>
+          <div class="coin c3"></div>
+          <div class="card-glass">
+            <div class="line">Happy Riders</div>
+            <div class="line">Cashback</div>
+            <div class="line">Ride Credits</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- My Rewards Dashboard -->
+  <section id="dashboard" class="section rewards-dash">
+    <div class="container">
+      <div class="dash-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <h3>My Rewards</h3>
+            <span class="chip-badge">Live</span>
+          </div>
+          <div class="points-row">
+            <div>
+              <div class="metric">Points</div>
+              <div id="rw-points" class="metric-value">0</div>
+            </div>
+            <div>
+              <div class="metric">Tier</div>
+              <div id="rw-tier" class="metric-value">Bronze</div>
+            </div>
+            <div>
+              <div class="metric">Redeemed</div>
+              <div id="rw-redeemed" class="metric-value">0</div>
+            </div>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-bar"><div id="rw-progress" class="progress-fill" style="width:0%"></div></div>
+            <div class="progress-label"><span id="rw-progress-text">0 / 1000 pts to Silver</span></div>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Recent Rewards</h3>
+          <ul class="points" id="rw-recent">
+            <!-- filled by JS -->
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Reward Tiers -->
+  <section class="section tiers">
+    <div class="container">
+      <div class="tiers-grid">
+        <article class="tier-card bronze">
+          <div class="tier-icon" aria-hidden="true"></div>
+          <h3>Bronze</h3>
+          <p class="muted">5% cashback on rides.</p>
+          <div class="mini-progress"><div class="bar"><div class="fill" style="width:25%"></div></div><small>Level 1</small></div>
+          <ul class="points"><li>Earn 1x points</li><li>Basic support</li></ul>
+        </article>
+        <article class="tier-card silver">
+          <div class="tier-icon" aria-hidden="true"></div>
+          <h3>Silver</h3>
+          <p class="muted">10% + free priority booking once a month.</p>
+          <div class="mini-progress"><div class="bar"><div class="fill" style="width:60%"></div></div><small>Level 2</small></div>
+          <ul class="points"><li>Earn 1.25x points</li><li>Priority booking (1/mo)</li></ul>
+        </article>
+        <article class="tier-card gold">
+          <div class="tier-icon" aria-hidden="true"></div>
+          <h3>Gold</h3>
+          <p class="muted">15% cashback + free ride every 10 rides.</p>
+          <div class="mini-progress"><div class="bar"><div class="fill" style="width:90%"></div></div><small>Level 3</small></div>
+          <ul class="points"><li>Earn 1.5x points</li><li>Free ride per 10 rides</li></ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Exclusive Offers -->
+  <section class="section offers">
+    <div class="container">
+      <div class="offers-grid">
+        <div class="offer-card highlight">
+          <div class="offer-top">
+            <span class="kicker">LIMITED-TIME</span>
+            <h3>20% off your next 3 rides</h3>
+            <p class="muted">Auto-applied at checkout while the timer runs.</p>
+          </div>
+          <div class="countdown" data-seconds="172800">
+            <div><span id="cd-days">00</span><small>Days</small></div>
+            <div><span id="cd-hours">00</span><small>Hours</small></div>
+            <div><span id="cd-mins">00</span><small>Minutes</small></div>
+            <div><span id="cd-secs">00</span><small>Seconds</small></div>
+          </div>
+        </div>
+        <div class="offer-card">
+          <h3>Promo Codes</h3>
+          <div class="promo">
+            <code>AVAILO20</code>
+            <button class="btn btn-outline" data-copy="AVAILO20">Copy</button>
+          </div>
+          <div class="promo">
+            <code>RIDEMORE10</code>
+            <button class="btn btn-outline" data-copy="RIDEMORE10">Copy</button>
+          </div>
+        </div>
+        <div class="offer-card">
+          <h3>Partner Perks</h3>
+          <div class="partners">
+            <div class="partner"><div class="logo">⛽️</div><div><strong>FuelUp</strong><small>₹50 off refuels over ₹500</small></div></div>
+            <div class="partner"><div class="logo">🍔</div><div><strong>Grill House</strong><small>Free drink with Availo receipt</small></div></div>
+            <div class="partner"><div class="logo">🛍️</div><div><strong>City Mart</strong><small>5% off above ₹999</small></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section class="section how alt">
+    <div class="container">
+      <h2 class="text-center">How It Works</h2>
+      <div class="how-steps">
+        <div class="how-step"><div class="how-icon">🚘</div><h4>Book a ride</h4><p class="muted">Pick the best vehicle near you.</p></div>
+        <div class="how-step"><div class="how-icon">⭐</div><h4>Earn points</h4><p class="muted">Points accrue automatically.</p></div>
+        <div class="how-step"><div class="how-icon">🎁</div><h4>Redeem rewards</h4><p class="muted">Use points for credits & perks.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="section cta-wide">
+    <div class="container text-center">
+      <h2>Ride More. Earn More. Save More.</h2>
+      <p class="muted">Unlock rewards on every trip with Availo.</p>
+      <a href="./find.html" class="btn btn-gold">Book a Ride Now</a>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="links">
+        <a href="#about">About</a>
+        <a href="#faq">FAQ</a>
+        <a href="#blog">Blog</a>
+        <a href="#support">Support</a>
+        <a href="#contact">Contact</a>
+        <a href="#terms">Terms</a>
+      </div>
+      <div class="social">
+        <a class="social-icon" aria-label="Twitter" href="#" title="Twitter">𝕏</a>
+        <a class="social-icon" aria-label="Instagram" href="#" title="Instagram">📸</a>
+        <a class="social-icon" aria-label="LinkedIn" href="#" title="LinkedIn">in</a>
+      </div>
+      <div class="copy">© <span id="year"></span> Availo</div>
+      <div style="margin-top:8px">
+        <button id="install-btn" class="btn btn-outline">Install App</button>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="./js/app.js?v=6"></script>
+  <script type="module" src="./js/rewards.js"></script>
+  <noscript>This app requires JavaScript enabled.</noscript>
+</body>
+</html>
