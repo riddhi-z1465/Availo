@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en" class="h-full">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -7,7 +8,11 @@
   <meta name="theme-color" content="#0b0b0d" />
   <link rel="icon" href="./assets/logo.svg" type="image/svg+xml" />
   <!-- Fonts -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600&display=swap"
+    rel="stylesheet">
   <!-- Tailwind (CDN for quick prototyping) -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -26,31 +31,80 @@
           },
           fontFamily: {
             inter: ['Inter', 'ui-sans-serif', 'system-ui'],
-            poppins: ['Poppins','Inter','ui-sans-serif']
+            poppins: ['Poppins', 'Inter', 'ui-sans-serif']
           }
         }
       }
     };
   </script>
+  <!-- Firebase SDKs (Compat) for this page -->
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.5/firebase-storage-compat.js"></script>
   <style>
-    body { font-family: Inter, ui-sans-serif, system-ui; background-color: #FFFFFF; color: #1A1A1A; }
-    .gold-outline { border: 1px solid #FFD700; color:#1A1A1A }
-    .gold-outline:hover { background: rgba(255,215,0,.12); }
-    .scroll-smooth { scroll-behavior: smooth; }
+    body {
+      font-family: Inter, ui-sans-serif, system-ui;
+      background-color: #FFFFFF;
+      color: #1A1A1A;
+    }
+
+    .gold-outline {
+      border: 1px solid #FFD700;
+      color: #1A1A1A
+    }
+
+    .gold-outline:hover {
+      background: rgba(255, 215, 0, .12);
+    }
+
+    .scroll-smooth {
+      scroll-behavior: smooth;
+    }
+
     /* Loading spinner */
-    @keyframes pulseRing { 0% { box-shadow: 0 0 0 0 rgba(255,215,0,.5);} 70% {box-shadow: 0 0 0 16px rgba(255,215,0,0);} 100% {box-shadow: 0 0 0 0 rgba(255,215,0,0);} }
+    @keyframes pulseRing {
+      0% {
+        box-shadow: 0 0 0 0 rgba(255, 215, 0, .5);
+      }
+
+      70% {
+        box-shadow: 0 0 0 16px rgba(255, 215, 0, 0);
+      }
+
+      100% {
+        box-shadow: 0 0 0 0 rgba(255, 215, 0, 0);
+      }
+    }
+
     /* Update components to light theme */
-    .bg-panel { background-color: #FFFFFF; }
-    .border-neutral-200 { border-color: #D1D5DB; }
-    .text-muted { color: #6B7280; }
-    .bg-gold { background-color: #FFD700; }
-    .bg-goldDark { background-color: #E6C200; }
+    .bg-panel {
+      background-color: #FFFFFF;
+    }
+
+    .border-neutral-200 {
+      border-color: #D1D5DB;
+    }
+
+    .text-muted {
+      color: #6B7280;
+    }
+
+    .bg-gold {
+      background-color: #FFD700;
+    }
+
+    .bg-goldDark {
+      background-color: #E6C200;
+    }
   </style>
 </head>
+
 <body class="h-full bg-white text-[#1A1A1A] scroll-smooth">
   <!-- Loading overlay -->
   <div id="loader" class="fixed inset-0 z-50 flex items-center justify-center bg-white/80">
-    <div class="w-12 h-12 rounded-full border-2 border-gold border-t-transparent animate-spin" style="animation-duration:1s"></div>
+    <div class="w-12 h-12 rounded-full border-2 border-gold border-t-transparent animate-spin"
+      style="animation-duration:1s"></div>
   </div>
 
   <!-- Navbar -->
@@ -70,7 +124,11 @@
       </nav>
       <div class="flex items-center gap-2">
         <button id="logoutBtn" class="px-3 py-1.5 rounded-md gold-outline text-sm transition">Logout</button>
-        <button class="md:hidden p-2 rounded hover:bg-gray-100" id="menuBtn">☰</button>
+        <button class="md:hidden p-2 rounded hover:bg-gray-100" id="menuBtn" aria-label="Menu">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" class="h-5 w-5 text-gray-800">
+            <path d="M3 6h18M3 12h18M3 18h18" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
       </div>
     </div>
     <!-- Mobile tabs -->
@@ -99,8 +157,12 @@
       <section id="vehicles" class="space-y-4">
         <div class="flex items-center justify-between">
           <h2 class="text-xl font-semibold">Fleet</h2>
-          <button id="addVehicleBtn" class="inline-flex items-center gap-2 bg-gold hover:bg-goldDark text-black font-medium px-4 py-2 rounded-md transition">
-            <span class="text-lg">＋</span> Add New Vehicle
+          <button id="addVehicleBtn"
+            class="inline-flex items-center gap-2 bg-gold hover:bg-goldDark text-black font-medium px-4 py-2 rounded-md transition">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" class="h-5 w-5">
+              <path d="M12 5v14M5 12h14" stroke-width="2" stroke-linecap="round" />
+            </svg>
+            Add New Vehicle
           </button>
         </div>
         <div id="vehicleGrid" class="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
@@ -141,7 +203,8 @@
           </div>
           <div class="sm:col-span-2 rounded-xl border border-neutral-200 bg-white p-5">
             <div class="text-gray-600 text-xs mb-2">Last 7 days</div>
-            <div class="h-40 w-full rounded-md bg-[linear-gradient(180deg,#f3f4f6,transparent)] border border-neutral-200 flex items-end gap-1 p-2">
+            <div
+              class="h-40 w-full rounded-md bg-[linear-gradient(180deg,#f3f4f6,transparent)] border border-neutral-200 flex items-end gap-1 p-2">
               <!-- placeholder bars -->
               <div class="flex-1 bg-gold/30 hover:bg-gold/50 transition h-4 rounded"></div>
               <div class="flex-1 bg-gold/30 hover:bg-gold/50 transition h-8 rounded"></div>
@@ -159,7 +222,9 @@
       <section id="map" class="space-y-4">
         <h2 class="text-xl font-semibold">Vehicle Locations</h2>
         <div class="rounded-xl border border-neutral-200 bg-white p-3">
-          <div class="h-64 w-full rounded-lg bg-[url('https://static.vecteezy.com/system/resources/previews/002/002/382/non_2x/dark-world-map-with-continents-free-vector.jpg')] bg-cover bg-center opacity-80"></div>
+          <div
+            class="h-64 w-full rounded-lg bg-[url('https://static.vecteezy.com/system/resources/previews/002/002/382/non_2x/dark-world-map-with-continents-free-vector.jpg')] bg-cover bg-center opacity-80">
+          </div>
         </div>
       </section>
     </div>
@@ -197,12 +262,17 @@
     <div class="relative mx-auto mt-24 w-[92%] max-w-xl rounded-xl border border-neutral-200 bg-white p-6">
       <div class="flex items-center justify-between">
         <h3 class="text-lg font-semibold">Add Vehicle</h3>
-        <button id="closeModal" class="text-gray-500 hover:text-gray-700">✕</button>
+        <button id="closeModal" class="text-gray-500 hover:text-gray-700" aria-label="Close">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" class="h-5 w-5">
+            <path d="M6 6l12 12M18 6l-12 12" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
       </div>
       <form id="vehicleForm" class="grid sm:grid-cols-2 gap-4 mt-4 text-sm">
         <div>
           <label class="block text-gray-700 mb-1">Vehicle Type</label>
-          <select id="vType" class="w-full bg-white border border-neutral-300 rounded-md p-2 focus:outline-none focus:ring-1 focus:ring-gold">
+          <select id="vType"
+            class="w-full bg-white border border-neutral-300 rounded-md p-2 focus:outline-none focus:ring-1 focus:ring-gold">
             <option value="Car">Car</option>
             <option value="Bike">Bike</option>
             <option value="Scooter">Scooter</option>
@@ -211,15 +281,19 @@
         </div>
         <div>
           <label class="block text-gray-700 mb-1">Model</label>
-          <input id="vModel" type="text" placeholder="City Hatch" class="w-full bg-white border border-neutral-300 rounded-md p-2 focus:outline-none focus:ring-1 focus:ring-gold" required>
+          <input id="vModel" type="text" placeholder="City Hatch"
+            class="w-full bg-white border border-neutral-300 rounded-md p-2 focus:outline-none focus:ring-1 focus:ring-gold"
+            required>
         </div>
         <div>
           <label class="block text-gray-700 mb-1">Reg No.</label>
-          <input id="vReg" type="text" placeholder="MH 01 AB 1234" class="w-full bg-white border border-neutral-300 rounded-md p-2" required>
+          <input id="vReg" type="text" placeholder="MH 01 AB 1234"
+            class="w-full bg-white border border-neutral-300 rounded-md p-2" required>
         </div>
         <div>
           <label class="block text-gray-700 mb-1">Price (₹/hr)</label>
-          <input id="vPrice" type="number" min="0" step="10" placeholder="150" class="w-full bg-white border border-neutral-300 rounded-md p-2" required>
+          <input id="vPrice" type="number" min="0" step="10" placeholder="150"
+            class="w-full bg-white border border-neutral-300 rounded-md p-2" required>
         </div>
         <div class="sm:col-span-2">
           <label class="block text-gray-700 mb-1">Upload Image</label>
@@ -230,39 +304,51 @@
           <input id="vAvail" type="datetime-local" class="w-full bg-white border border-neutral-300 rounded-md p-2" />
         </div>
         <div class="sm:col-span-2 flex justify-end gap-2 pt-2">
-          <button type="button" id="cancelModal" class="px-4 py-2 rounded-md bg-gray-100 hover:bg-gray-200">Cancel</button>
-          <button type="submit" class="px-4 py-2 rounded-md bg-gold hover:bg-goldDark text-black font-medium">Save</button>
+          <button type="button" id="cancelModal"
+            class="px-4 py-2 rounded-md bg-gray-100 hover:bg-gray-200">Cancel</button>
+          <button type="submit"
+            class="px-4 py-2 rounded-md bg-gold hover:bg-goldDark text-black font-medium">Save</button>
         </div>
       </form>
     </div>
   </div>
 
   <script type="module">
+    import { firebaseEnabled, onAuthState, uploadVehicleImage, addVehicle, fetchOwnerVehicles } from './js/firebase.js';
     // Optional Firebase sign-out if SDK present; fallback to redirect
     const logoutBtn = document.getElementById('logoutBtn');
-    logoutBtn.addEventListener('click', async ()=>{
-      try{ if(window.firebase?.auth){ await firebase.auth().signOut(); } }catch(_){}
+    logoutBtn.addEventListener('click', async () => {
+      try { if (window.firebase?.auth) { await firebase.auth().signOut(); } } catch (_) { }
       window.location.href = './signin.html';
     });
 
     // Mobile menu
     const menuBtn = document.getElementById('menuBtn');
     const mobileTabs = document.getElementById('mobileTabs');
-    menuBtn?.addEventListener('click', ()=> mobileTabs.classList.toggle('hidden'));
+    menuBtn?.addEventListener('click', () => mobileTabs.classList.toggle('hidden'));
 
-    // Loader hide
-    window.addEventListener('load', ()=> setTimeout(()=> document.getElementById('loader').classList.add('hidden'), 500));
+    // Loader hide fast on DOM ready, with a hard fallback just in case
+    (function () {
+      const hide = () => document.getElementById('loader')?.classList.add('hidden');
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => setTimeout(hide, 150));
+      } else {
+        setTimeout(hide, 150);
+      }
+      // Force hide if something blocks DOM events
+      setTimeout(hide, 2000);
+    })();
 
-    // Demo data
-    const vehicles = [
-      {id:'v1', name:'City Hatch', type:'Car', price:150, location:'Bandra, Mumbai', status:'Available', img:'https://images.unsplash.com/photo-1503376780353-7e6692767b70?q=80&w=1200&auto=format&fit=crop'},
-      {id:'v2', name:'E-Scooter S1', type:'Scooter', price:45, location:'Andheri, Mumbai', status:'Booked', img:'https://images.unsplash.com/photo-1548287966-2152c11d31b7?q=80&w=1200&auto=format&fit=crop'},
-      {id:'v3', name:'EV Compact', type:'EV', price:180, location:'Powai, Mumbai', status:'In Maintenance', img:'https://images.unsplash.com/photo-1549921296-3fd62b757d94?q=80&w=1200&auto=format&fit=crop'}
+    // Vehicles data; will be populated from Firestore if enabled, else demo fallback when rendering first time
+    let vehicles = [
+      { id: 'v1', name: 'City Hatch', type: 'Car', price: 150, location: 'Bandra, Mumbai', status: 'Available', img: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?q=80&w=1200&auto=format&fit=crop' },
+      { id: 'v2', name: 'E-Scooter S1', type: 'Scooter', price: 45, location: 'Andheri, Mumbai', status: 'Booked', img: 'https://images.unsplash.com/photo-1548287966-2152c11d31b7?q=80&w=1200&auto=format&fit=crop' },
+      { id: 'v3', name: 'EV Compact', type: 'EV', price: 180, location: 'Powai, Mumbai', status: 'In Maintenance', img: 'https://images.unsplash.com/photo-1549921296-3fd62b757d94?q=80&w=1200&auto=format&fit=crop' }
     ];
     const bookings = [
-      {customer:'Aarav S.', vehicle:'City Hatch', start:'2025-10-01 09:00', end:'2025-10-01 11:00', status:'Upcoming'},
-      {customer:'Nisha T.', vehicle:'E-Scooter S1', start:'2025-09-29 15:30', end:'2025-09-29 16:30', status:'Completed'},
-      {customer:'Rohit P.', vehicle:'EV Compact', start:'2025-09-30 18:00', end:'2025-09-30 20:00', status:'Upcoming'}
+      { customer: 'Aarav S.', vehicle: 'City Hatch', start: '2025-10-01 09:00', end: '2025-10-01 11:00', status: 'Upcoming' },
+      { customer: 'Nisha T.', vehicle: 'E-Scooter S1', start: '2025-09-29 15:30', end: '2025-09-29 16:30', status: 'Completed' },
+      { customer: 'Rohit P.', vehicle: 'EV Compact', start: '2025-09-30 18:00', end: '2025-09-30 20:00', status: 'Upcoming' }
     ];
     const notifications = [
       'New booking confirmed for City Hatch',
@@ -272,16 +358,16 @@
 
     // Render vehicles
     const grid = document.getElementById('vehicleGrid');
-    function badgeClass(status){
-      if(status==='Available') return 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30';
-      if(status==='Booked') return 'bg-amber-500/20 text-amber-300 border-amber-500/30';
+    function badgeClass(status) {
+      if (status === 'Available') return 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30';
+      if (status === 'Booked') return 'bg-amber-500/20 text-amber-300 border-amber-500/30';
       return 'bg-red-500/20 text-red-300 border-red-500/30';
     }
-    function createCard(v){
+    function createCard(v) {
       const div = document.createElement('div');
       div.className = 'rounded-xl overflow-hidden border border-neutral-200 bg-white hover:shadow-gold transition';
       div.innerHTML = `
-        <div class="h-40 w-full bg-cover bg-center" style="background-image:url('${v.img||''}')"></div>
+        <div class="h-40 w-full bg-cover bg-center" style="background-image:url('${v.img || ''}')"></div>
         <div class="p-4 space-y-2">
           <div class="flex items-center justify-between">
             <h3 class="font-medium">${v.name}</h3>
@@ -293,27 +379,50 @@
             <button data-toggle class="px-3 py-1.5 rounded-md bg-gold text-black hover:bg-goldDark text-sm">Toggle Availability</button>
           </div>
         </div>`;
-      div.querySelector('[data-toggle]').addEventListener('click',()=>{
-        v.status = (v.status==='Available') ? 'Booked' : 'Available';
+      div.querySelector('[data-toggle]').addEventListener('click', () => {
+        v.status = (v.status === 'Available') ? 'Booked' : 'Available';
         const badge = div.querySelector('span');
         badge.textContent = v.status;
         badge.className = 'text-xs px-2 py-1 rounded-full border ' + badgeClass(v.status);
       });
       return div;
     }
-    function renderGrid(){
+    function renderGrid() {
       grid.innerHTML = '';
-      vehicles.forEach(v=> grid.appendChild(createCard(v)));
+      vehicles.forEach(v => grid.appendChild(createCard(v)));
     }
     renderGrid();
 
+    // Load owner's vehicles from Firestore after auth (if Firebase is enabled)
+    let ownerId = 'guest';
+    onAuthState(async (user) => {
+      ownerId = user?.uid || 'guest';
+      if (firebaseEnabled) {
+        try {
+          const list = await fetchOwnerVehicles(ownerId);
+          if (Array.isArray(list) && list.length) {
+            vehicles = list.map(v => ({
+              id: v.id,
+              name: v.name || v.model || 'Vehicle',
+              type: v.type || 'Car',
+              price: v.price || 0,
+              location: v.location || 'Mumbai',
+              status: v.status || 'Available',
+              img: v.img || ''
+            }));
+            renderGrid();
+          }
+        } catch (err) { console.warn('[Availo] Owner vehicles load failed', err); }
+      }
+    });
+
     // Render bookings
     const tbody = document.getElementById('bookingBody');
-    function renderBookings(){
-      tbody.innerHTML='';
-      for(const b of bookings){
+    function renderBookings() {
+      tbody.innerHTML = '';
+      for (const b of bookings) {
         const tr = document.createElement('tr');
-        const statusClass = b.status==='Upcoming' ? 'text-gold' : 'text-gray-700';
+        const statusClass = b.status === 'Upcoming' ? 'text-gold' : 'text-gray-700';
         tr.innerHTML = `
           <td class="px-4 py-3">${b.customer}</td>
           <td class="px-4 py-3">${b.vehicle}</td>
@@ -326,7 +435,7 @@
     renderBookings();
 
     // Earnings
-    function calcEarnings(){
+    function calcEarnings() {
       const total = 450 + 220 + 600; // static placeholder
       document.getElementById('earningsTotal').textContent = '₹' + total.toLocaleString('en-IN');
     }
@@ -334,7 +443,7 @@
 
     // Notifications
     const notifList = document.getElementById('notifList');
-    notifications.forEach(n=>{
+    notifications.forEach(n => {
       const li = document.createElement('li');
       li.textContent = n;
       li.className = 'px-3 py-2 rounded-md bg-gray-100';
@@ -348,29 +457,71 @@
     const cancelBtn = document.getElementById('cancelModal');
     const form = document.getElementById('vehicleForm');
 
-    function openModal(){ modal.classList.remove('hidden'); modal.querySelector('#vModel').focus(); }
-    function closeModal(){ modal.classList.add('hidden'); }
+    function openModal() { modal.classList.remove('hidden'); modal.querySelector('#vModel').focus(); }
+    function closeModal() { modal.classList.add('hidden'); }
     openBtn.addEventListener('click', openModal);
     closeBtn.addEventListener('click', closeModal);
     cancelBtn.addEventListener('click', closeModal);
-    modal.addEventListener('click', (e)=>{ if(e.target===modal) closeModal(); });
+    modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
 
-    form.addEventListener('submit', (e)=>{
+    form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const v = {
-        id: 'v-'+Math.random().toString(36).slice(2),
-        name: form.querySelector('#vModel').value || 'New Vehicle',
-        type: form.querySelector('#vType').value,
-        price: Number(form.querySelector('#vPrice').value)||0,
-        location: 'Mumbai',
-        status: 'Available',
-        img: vehicles[0]?.img // reuse a placeholder
+      const name = form.querySelector('#vModel').value || 'New Vehicle';
+      const type = form.querySelector('#vType').value;
+      const price = Number(form.querySelector('#vPrice').value) || 0;
+      const fileInput = form.querySelector('#vImg');
+      const file = fileInput?.files?.[0] || null;
+
+      // If Firebase enabled, upload to Storage and save doc to Firestore
+      if (firebaseEnabled) {
+        try {
+          let imgUrl = '';
+          if (file) { imgUrl = await uploadVehicleImage(file, `vehicles/${ownerId}`); }
+          const doc = {
+            name, type, price,
+            // Persist coordinates so Find page can plot and compute distance
+            location: { lat: 19.076, lng: 72.878 },
+            status: 'Available',
+            available: true,
+            img: imgUrl,
+            ownerId,
+            createdAt: new Date().toISOString()
+          };
+          const { id } = await addVehicle(doc);
+          vehicles.unshift({ id, ...doc });
+          renderGrid();
+          closeModal();
+          form.reset();
+          return;
+        } catch (err) {
+          console.warn('[Availo] Persist vehicle failed, falling back to local image', err);
+        }
+      }
+
+      // Fallback (local only): use FileReader to display image
+      const buildAndInsert = (imgUrl) => {
+        const v = {
+          id: 'v-' + Math.random().toString(36).slice(2),
+          name, type, price,
+          location: 'Mumbai',
+          status: 'Available',
+          img: imgUrl
+        };
+        vehicles.unshift(v);
+        renderGrid();
+        closeModal();
+        form.reset();
       };
-      vehicles.unshift(v);
-      renderGrid();
-      closeModal();
-      form.reset();
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = () => buildAndInsert(reader.result);
+        reader.onerror = () => buildAndInsert(vehicles[0]?.img || '');
+        reader.readAsDataURL(file);
+      } else {
+        buildAndInsert(vehicles[0]?.img || '');
+      }
     });
   </script>
 </body>
+
 </html>
