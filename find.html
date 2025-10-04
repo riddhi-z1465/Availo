@@ -15,9 +15,9 @@
     tailwind.config = {
       theme: {
         extend: {
-          colors: { bg: '#0b0b0d', panel: '#111318', muted: '#9aa3ad', gold: '#d4af37', goldDark: '#b7962f' },
+          colors: { bg: '#0b0b0d', panel: '#111318', muted: '#9aa3ad', gold: '#E6C200', goldDark: '#C9AB00' },
           fontFamily: { inter: ['Inter', 'ui-sans-serif', 'system-ui'] },
-          boxShadow: { gold: '0 0 0 2px rgba(212,175,55,.25)' }
+          boxShadow: { gold: '0 0 0 2px rgba(230,194,0,.25)' }
         }
       }
     }
@@ -46,133 +46,162 @@
   </style>
 </head>
 
-<body class="h-full bg-bg text-white">
+<body class="h-full bg-white text-slate-900">
   <!-- Loader -->
-  <div id="loader" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-bg">
+  <div id="loader" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-white">
     <div class="w-12 h-12 rounded-full border-2 border-gold border-t-transparent animate-spin mb-3"></div>
-    <div class="text-white/80">Finding Vehicles…</div>
+    <div class="text-slate-700">Finding Vehicles…</div>
   </div>
 
   <!-- Navbar -->
-  <header class="sticky top-0 z-40 border-b border-neutral-800/70 bg-bg/80 backdrop-blur">
+  <header class="sticky top-0 z-40 border-b border-slate-200 bg-white/80 backdrop-blur">
     <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
       <a href="./index.html" class="flex items-center gap-2">
         <img src="./assets/logo.svg" class="h-7 w-7" alt="Availo" />
-        <span class="font-semibold tracking-wide">Availo</span>
+        <span class="font-semibold tracking-wide text-slate-800">Availo</span>
       </a>
       <nav class="hidden md:flex items-center gap-6 text-sm">
-        <a href="./index.html#home" class="text-white/60 hover:text-gold transition">Home</a>
-        <a href="#" class="text-white hover:text-gold transition">Find Vehicles</a>
-        <a href="./index.html#bookings" class="text-white/60 hover:text-gold transition">My Bookings</a>
-        <a href="./index.html#wallet" class="text-white/60 hover:text-gold transition">Payments / Wallet</a>
-        <a href="./index.html#notifications" class="text-white/60 hover:text-gold transition">Notifications</a>
-        <a href="./index.html#rewards" class="text-white/60 hover:text-gold transition">Rewards / Offers</a>
+        <a href="./index.html#home" class="text-slate-600 hover:text-blue-600 transition">Home</a>
+        <a href="#" class="text-slate-900 font-semibold hover:text-blue-700 transition">Find Vehicles</a>
+        <a href="./index.html#bookings" class="text-slate-600 hover:text-blue-600 transition">My Bookings</a>
+        <a href="./index.html#wallet" class="text-slate-600 hover:text-blue-600 transition">Payments / Wallet</a>
+        <a href="./index.html#notifications" class="text-slate-600 hover:text-blue-600 transition">Notifications</a>
+        <a href="./index.html#rewards" class="text-slate-600 hover:text-blue-600 transition">Rewards / Offers</a>
       </nav>
       <div class="flex items-center gap-3">
         <!-- Profile dropdown -->
         <div class="relative" id="profileWrap">
           <button id="profileBtn"
-            class="h-9 w-9 rounded-full ring-1 ring-neutral-800/70 bg-white/10 flex items-center justify-center hover:bg-white/15"
+            class="h-9 w-9 rounded-full ring-1 ring-slate-300 bg-white flex items-center justify-center hover:bg-slate-100"
             aria-haspopup="true" aria-expanded="false" title="Account">
             <span class="sr-only">Open menu</span>
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-              class="h-5 w-5 text-white/80">
+              class="h-5 w-5 text-slate-600">
               <circle cx="12" cy="8" r="4" />
               <path d="M4 20c0-4 4-6 8-6s8 2 8 6" />
             </svg>
           </button>
           <div id="profileMenu"
-            class="hidden absolute right-0 mt-2 w-52 rounded-md border border-neutral-800/70 bg-panel shadow-lg z-50">
-            <a href="./profile.html" class="block px-3 py-2 text-sm hover:bg-white/5">My Profile</a>
-            <a href="./account.html" class="block px-3 py-2 text-sm hover:bg-white/5">Settings</a>
-            <a href="./index.html#wallet" class="block px-3 py-2 text-sm hover:bg-white/5">Payments / Wallet</a>
-            <a href="./index.html#support" class="block px-3 py-2 text-sm hover:bg-white/5">Support / Help</a>
-            <a href="./owner-dashboard.html" class="block px-3 py-2 text-sm hover:bg-white/5">Switch to Owner</a>
-            <div class="my-1 border-t border-neutral-800/70"></div>
-            <a href="./index.html#rewards" class="block px-3 py-2 text-sm hover:bg-white/5">More</a>
+            class="hidden absolute right-0 mt-2 w-52 rounded-md border border-slate-200 bg-white shadow-lg z-50">
+            <a href="./profile.html" class="block px-3 py-2 text-sm hover:bg-slate-50">My Profile</a>
+            <a href="./account.html" class="block px-3 py-2 text-sm hover:bg-slate-50">Settings</a>
+            <a href="./index.html#wallet" class="block px-3 py-2 text-sm hover:bg-slate-50">Payments / Wallet</a>
+            <a href="./index.html#support" class="block px-3 py-2 text-sm hover:bg-slate-50">Support / Help</a>
+            <a href="./owner-dashboard.html" class="block px-3 py-2 text-sm hover:bg-slate-50">Switch to Owner</a>
+            <div class="my-1 border-t border-slate-200"></div>
+            <a href="./index.html#rewards" class="block px-3 py-2 text-sm hover:bg-slate-50">More</a>
             <button id="logoutLink"
-              class="w-full text-left block px-3 py-2 text-sm text-red-300 hover:bg-red-500/10">Logout</button>
+              class="w-full text-left block px-3 py-2 text-sm text-red-600 hover:bg-red-50">Logout</button>
           </div>
         </div>
-        <button id="installBtn" class="px-3 py-1.5 rounded-md gold-outline text-sm transition">Install App</button>
-        <button class="md:hidden p-2 rounded hover:bg-white/5" id="menuBtn" aria-label="Menu">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" class="h-5 w-5 text-white/80">
-            <path d="M3 6h18M3 12h18M3 18h18" stroke-width="2" stroke-linecap="round"/>
+        <button id="installBtn" class="px-3 py-1.5 rounded-md border border-amber-400 text-amber-600 text-sm transition bg-amber-50 hover:bg-amber-100">Install App</button>
+        <button class="md:hidden p-2 rounded hover:bg-slate-100" id="menuBtn" aria-label="Menu">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            class="h-5 w-5 text-slate-700">
+            <path d="M3 6h18M3 12h18M3 18h18" stroke-width="2" stroke-linecap="round" />
           </svg>
         </button>
       </div>
     </div>
-    <div id="mobileTabs" class="md:hidden hidden border-t border-neutral-800/70">
+    <div id="mobileTabs" class="md:hidden hidden border-t border-slate-200">
       <nav class="px-4 py-3 flex flex-wrap gap-4 text-sm">
-        <a href="./index.html#home" class="text-white/70">Home</a>
-        <a href="#" class="text-white">Find Vehicles</a>
-        <a href="./index.html#bookings" class="text-white/70">My Bookings</a>
-        <a href="./index.html#wallet" class="text-white/70">Payments / Wallet</a>
-        <a href="./index.html#notifications" class="text-white/70">Notifications</a>
-        <a href="./index.html#rewards" class="text-white/70">Rewards / Offers</a>
+        <a href="./index.html#home" class="text-slate-600">Home</a>
+        <a href="#" class="text-slate-900">Find Vehicles</a>
+        <a href="./index.html#bookings" class="text-slate-600">My Bookings</a>
+        <a href="./index.html#wallet" class="text-slate-600">Payments / Wallet</a>
+        <a href="./index.html#notifications" class="text-slate-600">Notifications</a>
+        <a href="./index.html#rewards" class="text-slate-600">Rewards / Offers</a>
       </nav>
     </div>
   </header>
 
   <!-- Search & Filters -->
-  <section class="border-b border-neutral-800/70 bg-panel">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-4 flex flex-col lg:flex-row gap-3 items-stretch lg:items-end">
-      <div class="flex-1 grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-        <div>
-          <label class="text-xs text-white/70">Location</label>
-          <input id="locInput"
-            class="w-full mt-1 bg-black/30 border border-neutral-800/70 rounded-md p-2 focus:outline-none focus:ring-1 focus:ring-gold"
-            placeholder="Enter location" />
-          <div id="locSuggest" class="hidden mt-1 text-sm rounded-md border border-neutral-800/70 bg-black/60"></div>
+  <section class="border-b border-slate-200 bg-white">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-4 space-y-3">
+      <!-- Row 1: Primary locations & time -->
+      <div class="grid lg:grid-cols-12 gap-3 items-end">
+        <!-- Pickup (span 5) -->
+        <div class="lg:col-span-5">
+          <label class="text-xs text-slate-700">Pickup Location</label>
+          <div class="mt-1 flex gap-2 items-center">
+            <input id="pickupInput"
+              class="w-full bg-white border border-slate-300 rounded-md p-2 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              placeholder="Use GPS or type a place" />
+            <button id="clearPickup" class="px-2 rounded-md border border-neutral-800/70 hover:bg-white/5" title="Clear">✕</button>
+            <button id="useGps" class="px-2.5 whitespace-nowrap rounded-md border border-neutral-800/70 hover:bg-white/5">Use GPS</button>
+          </div>
+          <div id="pickupSuggest" class="hidden mt-1 text-sm rounded-md border border-slate-300 bg-white"></div>
         </div>
-        <div>
-          <label class="text-xs text-white/70">Date & Time</label>
+        <!-- Drop-off (span 5) -->
+        <div class="lg:col-span-5">
+          <label class="text-xs text-slate-700">Drop-off Location</label>
+          <div class="mt-1 flex gap-2 items-center">
+            <input id="dropInput"
+              class="w-full bg-white border border-slate-300 rounded-md p-2 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              placeholder="type destination" />
+            <button id="clearDrop" class="px-2 rounded-md border border-neutral-800/70 hover:bg-white/5" title="Clear">✕</button>
+          </div>
+          <div id="dropSuggest" class="hidden mt-1 text-sm rounded-md border border-slate-300 bg-white"></div>
+        </div>
+        <!-- Date & Time (span 2) -->
+        <div class="lg:col-span-2">
+          <label class="text-xs text-slate-700">Date & Time</label>
           <input id="dtInput" type="datetime-local"
-            class="w-full mt-1 bg-black/30 border border-neutral-800/70 rounded-md p-2" />
+            class="w-full mt-1 bg-white border border-slate-300 rounded-md p-2 focus:outline-none focus:ring-1 focus:ring-blue-500" />
         </div>
-        <div>
-          <label class="text-xs text-white/70">Availability</label>
-          <select id="availInput" class="w-full mt-1 bg-black/30 border border-neutral-800/70 rounded-md p-2">
+      </div>
+
+      <!-- Row 2: Filters, route and search -->
+      <div class="grid lg:grid-cols-12 gap-3 items-end">
+        <div class="lg:col-span-2">
+          <label class="text-xs text-slate-700">Availability</label>
+          <select id="availInput" class="w-full mt-1 bg-white border border-slate-300 rounded-md p-2 focus:outline-none focus:ring-1 focus:ring-blue-500">
             <option value="now">Now</option>
             <option value="later">Later</option>
           </select>
         </div>
-      </div>
-      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 w-full lg:w-auto">
-        <select id="typeFilter" class="bg-black/30 border border-neutral-800/70 rounded-md p-2">
-          <option value="any">Any type</option>
-          <option value="Car">Car</option>
-          <option value="Bike">Bike</option>
-          <option value="Scooter">Scooter</option>
-          <option value="EV">EV</option>
-        </select>
-        <div class="flex flex-col">
-          <label class="text-xs text-white/70">Price (₹/hr)</label>
-          <input id="priceRange" type="range" min="50" max="500" step="10" value="250" class="accent-amber-400" />
+        <div class="lg:col-span-2">
+          <label class="text-xs text-slate-700">Type</label>
+          <select id="typeFilter" class="w-full mt-1 bg-white border border-slate-300 rounded-md p-2 focus:outline-none focus:ring-1 focus:ring-blue-500">
+            <option value="any">Any type</option>
+            <option value="Car">Car</option>
+            <option value="Bike">Bike</option>
+            <option value="Scooter">Scooter</option>
+            <option value="EV">EV</option>
+          </select>
+        </div>
+        <div class="lg:col-span-3">
+          <label class="text-xs text-slate-700">Price (₹/hr)</label>
+          <input id="priceRange" type="range" min="50" max="500" step="10" value="250" class="accent-amber-400 w-full" />
           <span class="text-xs text-muted" id="priceVal">≤ ₹250</span>
         </div>
-        <div class="flex flex-col">
-          <label class="text-xs text-white/70">Distance (km)</label>
-          <input id="distRange" type="range" min="1" max="20" step="1" value="5" class="accent-amber-400" />
+        <div class="lg:col-span-3">
+          <label class="text-xs text-slate-700">Distance (km)</label>
+          <input id="distRange" type="range" min="1" max="20" step="1" value="5" class="accent-amber-400 w-full" />
           <span class="text-xs text-muted" id="distVal">≤ 5 km</span>
         </div>
-        <select id="ratingFilter" class="bg-black/30 border border-neutral-800/70 rounded-md p-2">
-          <option value="any">Any rating</option>
-          <option value="4.5">4.5+</option>
-          <option value="4.0">4.0+</option>
-          <option value="3.5">3.5+</option>
-        </select>
+        <div class="lg:col-span-2">
+          <label class="text-xs text-slate-700">Rating</label>
+          <select id="ratingFilter" class="w-full mt-1 bg-white border border-slate-300 rounded-md p-2 focus:outline-none focus:ring-1 focus:ring-blue-500">
+            <option value="any">Any rating</option>
+            <option value="4.5">4.5+</option>
+            <option value="4.0">4.0+</option>
+            <option value="3.5">3.5+</option>
+          </select>
+        </div>
+        <div class="lg:col-span-12 flex items-center justify-end gap-3">
+          <div id="routeInfo" class="text-xs text-slate-600 hidden"></div>
+          <button id="searchBtn" class="px-4 py-2 bg-gold hover:bg-goldDark text-black rounded-md font-medium transition">Search</button>
+        </div>
       </div>
-      <button id="searchBtn"
-        class="px-4 py-2 bg-gold hover:bg-goldDark text-black rounded-md font-medium transition">Search</button>
     </div>
   </section>
 
   <!-- Split view -->
   <main class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-5 grid lg:grid-cols-12 gap-5">
-    <!-- Map -->
-    <section class="lg:col-span-6">
-      <div id="map" class="h-[420px] rounded-xl border border-neutral-800/70 bg-panel"></div>
+    <!-- Map (sticky on large screens) -->
+    <section class="lg:col-span-6 lg:sticky lg:top-20 self-start">
+      <div id="map" class="h-[420px] lg:h-[calc(100vh-9rem)] rounded-xl border border-slate-200 bg-white"></div>
     </section>
     <!-- List -->
     <section class="lg:col-span-6 space-y-3">
@@ -182,11 +211,11 @@
       </div>
       <div id="list" class="grid sm:grid-cols-2 gap-3"></div>
       <div id="emptyState"
-        class="hidden rounded-xl border border-neutral-800/70 bg-panel p-6 text-center text-white/80">
+        class="hidden rounded-xl border border-slate-200 bg-white p-6 text-center text-slate-600">
         No vehicles nearby. Try changing filters.
       </div>
       <div id="reco" class="space-y-2">
-        <h3 class="text-sm text-white/70">Smart Recommendations</h3>
+        <h3 class="text-sm text-slate-600">Smart Recommendations</h3>
         <div id="recoWrap" class="grid sm:grid-cols-2 gap-3"></div>
       </div>
     </section>
@@ -194,35 +223,35 @@
 
   <!-- Vehicle Detail Modal -->
   <div id="detailModal" class="fixed inset-0 z-50 hidden">
-    <div class="absolute inset-0 bg-black/70"></div>
-    <div class="relative mx-auto mt-10 w-[94%] max-w-3xl rounded-xl border border-neutral-800/70 bg-panel">
-      <div class="p-4 flex items-center justify-between border-b border-neutral-800/70">
+    <div class="absolute inset-0 bg-black/40"></div>
+    <div class="relative mx-auto mt-10 w-[94%] max-w-3xl rounded-xl border border-slate-200 bg-white">
+      <div class="p-4 flex items-center justify-between border-b border-slate-200">
         <div class="font-semibold" id="dTitle">Vehicle</div>
-        <button id="dClose" class="text-white/60 hover:text-white">✕</button>
+        <button id="dClose" class="text-slate-500 hover:text-slate-700">✕</button>
       </div>
       <div class="p-4 grid md:grid-cols-2 gap-4">
         <div class="space-y-2">
           <div id="dImg" class="h-48 rounded-lg bg-cover bg-center"></div>
           <div class="grid grid-cols-4 gap-2">
-            <div class="h-16 rounded bg-white/5"></div>
-            <div class="h-16 rounded bg-white/5"></div>
-            <div class="h-16 rounded bg-white/5"></div>
-            <div class="h-16 rounded bg-white/5"></div>
+            <div class="h-16 rounded bg-slate-100"></div>
+            <div class="h-16 rounded bg-slate-100"></div>
+            <div class="h-16 rounded bg-slate-100"></div>
+            <div class="h-16 rounded bg-slate-100"></div>
           </div>
         </div>
         <div class="space-y-3 text-sm">
           <div id="dPrice" class="text-lg"></div>
-          <div id="dOwner" class="text-white/80"></div>
-          <div class="text-white/70">⭐ <span id="dRating">4.8</span> • <span id="dReviews">50 reviews</span></div>
-          <div id="dBreakdown" class="text-white/70"></div>
+          <div id="dOwner" class="text-slate-700"></div>
+          <div class="text-slate-600">⭐ <span id="dRating">4.8</span> • <span id="dReviews">50 reviews</span></div>
+          <div id="dBreakdown" class="text-slate-600"></div>
           <div>
             <div class="text-white/70 text-xs mb-1">Pickup & drop-off</div>
-            <div id="dMiniMap" class="h-32 rounded bg-white/5"></div>
+            <div id="dMiniMap" class="h-32 rounded bg-slate-100"></div>
           </div>
           <div class="pt-2 flex gap-2">
             <button id="dConfirm" class="px-4 py-2 rounded-md bg-gold hover:bg-goldDark text-black font-medium">Confirm
               Booking</button>
-            <button id="dAlt" class="px-4 py-2 rounded-md bg-white/5 hover:bg-white/10">See alternate slots</button>
+            <button id="dAlt" class="px-4 py-2 rounded-md border border-slate-200 hover:bg-slate-50">See alternate slots</button>
           </div>
         </div>
       </div>
@@ -259,11 +288,23 @@
     // Map
     const map = L.map('map', { zoomControl: true }).setView([19.076, 72.878], 12);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(map);
-    const markersLayer = L.layerGroup().addTo(map);
+    const markersLayer = L.layerGroup().addTo(map); // filtered vehicles
+    const nearbyLayer = L.layerGroup().addTo(map); // nearby (non-matching) vehicles
+    let routeLayer = L.geoJSON(null, { style: { color: '#1e90ff', weight: 4, opacity: 0.9 } }).addTo(map);
+    let radiusCircle = null; // visual radius based on distance filter
     let miniMap; // detail modal mini map instance
 
     function goldIcon() {
-      return L.divIcon({ className: '', html: `<div style="background:#d4af37;border:2px solid #b7962f;width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 2px rgba(0,0,0,.4)"></div>`, iconSize: [16, 16] });
+      return L.divIcon({ className: '', html: `<div style="background:#E6C200;border:2px solid #C9AB00;width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 2px rgba(0,0,0,.4)"></div>`, iconSize: [16, 16] });
+    }
+
+    function grayIcon() {
+      // Larger, brighter gray marker for better visibility
+      return L.divIcon({
+        className: '',
+        html: `<div style="background:#cbd5e1;border:2px solid #ffffff;width:18px;height:18px;border-radius:50%;opacity:1;box-shadow:0 0 0 2px rgba(0,0,0,.35)"></div>`,
+        iconSize: [20, 20]
+      });
     }
 
     // Dynamic data
@@ -283,6 +324,24 @@
       const lat2 = b[0] * Math.PI / 180;
       const x = Math.sin(dLat / 2) ** 2 + Math.cos(lat1) * Math.cos(lat2) * Math.sin(dLon / 2) ** 2;
       return 2 * R * Math.asin(Math.sqrt(x));
+    }
+
+    // Generate 4 dummy vehicles positioned around the current center/pickup
+    function globalDummies(center){
+      const [lat, lng] = center;
+      const offs = [
+        [0.008, 0.008],
+        [-0.009, 0.006],
+        [0.006, -0.01],
+        [-0.007, -0.007]
+      ];
+      const base = [
+        { id: 'g1', name: 'Availo Go Car', type: 'Car', price: 120, unit: '/hr', available: true, owner: 'Availo Fleet', rating: 4.9, reviews: 500, img: 'https://images.unsplash.com/photo-1550355291-bbee04a92027?q=80&w=1200&auto=format&fit=crop' },
+        { id: 'g2', name: 'Availo EV', type: 'EV', price: 90, unit: '/hr', available: true, owner: 'Availo Fleet', rating: 4.8, reviews: 420, img: 'https://www.spinny.com/blog/wp-content/uploads/2024/06/MG-Comet-EV-jpg.webp' },
+        { id: 'g3', name: 'Availo Bike', type: 'Bike', price: 50, unit: '/hr', available: true, owner: 'Availo Fleet', rating: 4.7, reviews: 380, img: 'https://gaadiwaadi.com/wp-content/uploads/2024/04/Custom-Royal-Enfield-Shotgun-350-7.jpg' },
+        { id: 'g4', name: 'Availo Scooter', type: 'Scooter', price: 40, unit: '/hr', available: true, owner: 'Availo Fleet', rating: 4.6, reviews: 300, img: 'https://cdn.olaelectric.com/sites/evdp/pages/gen3/ola_s1pro_gen3_web_image.webp' }
+      ];
+      return base.map((b, i) => ({ ...b, loc: [lat + offs[i][0], lng + offs[i][1]], dist: Number(haversineKm(center, [lat + offs[i][0], lng + offs[i][1]]).toFixed(1)) }));
     }
 
     function mapDocToCard(vDoc) {
@@ -319,41 +378,65 @@
     const ratingFilter = document.getElementById('ratingFilter');
     const searchBtn = document.getElementById('searchBtn');
 
+    let pickupCoords = null, dropCoords = null;
+    let pickupMarker, dropMarker;
     function renderMarkers(rows) {
       markersLayer.clearLayers();
+      // vehicles (matching filters)
       rows.forEach(v => L.marker(v.loc, { icon: goldIcon() }).addTo(markersLayer).bindPopup(`<strong>${v.name}</strong><br/>${v.type} • ₹${v.price}${v.unit}`));
+      // pickup/drop markers
+      if (pickupCoords) {
+        pickupMarker = L.circleMarker(pickupCoords, { radius: 7, color: '#fff', weight: 2, fillColor: '#00aaff', fillOpacity: 0.95 }).addTo(markersLayer).bindTooltip('Pickup');
+      }
+      if (dropCoords) {
+        dropMarker = L.circleMarker(dropCoords, { radius: 7, color: '#fff', weight: 2, fillColor: '#ff6b6b', fillOpacity: 0.95 }).addTo(markersLayer).bindTooltip('Drop-off');
+      }
+    }
+
+    function renderNearbyMarkers(rows) {
+      nearbyLayer.clearLayers();
+      rows.forEach(v => L.marker(v.loc, { icon: grayIcon(), zIndexOffset: 500 }).addTo(nearbyLayer).bindPopup(`<strong>${v.name}</strong><br/><em>Nearby</em> • ${v.type} • ₹${v.price}${v.unit}`));
+    }
+
+    function renderRadius(centerLL, km){
+      try { if (radiusCircle) { radiusCircle.remove(); } } catch (_) {}
+      radiusCircle = L.circle(centerLL, { radius: km*1000, color: '#94a3b8', weight: 1, fillColor: '#cbd5e1', fillOpacity: 0.08 });
+      radiusCircle.addTo(nearbyLayer);
     }
 
     function card(v) {
       const available = v.available;
       const status = available ? 'Available' : 'Booked';
-      const statusClass = available ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' : 'bg-red-500/20 text-red-300 border-red-500/30';
+      // Higher contrast chip styles for visibility
+      const statusClass = available
+        ? 'bg-emerald-600 text-white border-emerald-700'
+        : 'bg-red-600 text-white border-red-700';
       const el = document.createElement('div');
-      el.className = 'rounded-xl overflow-hidden border border-neutral-800/70 bg-panel hover:shadow-gold transition';
+      el.className = 'rounded-xl overflow-hidden border border-slate-200 bg-white hover:shadow-md transition';
       el.innerHTML = `
         <div class="h-36 w-full bg-cover bg-center" style="background-image:url('${v.img}')"></div>
         <div class="p-4 space-y-2 text-sm">
           <div class="flex items-center justify-between">
             <div>
-              <div class="font-medium">${v.name}</div>
-              <div class="text-white/70 text-xs">${v.type} • ${v.dist} km away</div>
+              <div class="font-medium text-slate-900">${v.name}</div>
+              <div class="text-slate-500 text-xs">${v.type} • ${v.dist} km away</div>
             </div>
-            <span class="text-xs px-2 py-1 rounded-full border ${statusClass}">${status}</span>
+            <span class="text-xs px-2.5 py-0.5 rounded-full border font-semibold tracking-wide ${statusClass}">${status}</span>
           </div>
           <div class="flex items-center justify-between">
-            <div class="text-white/80">₹${v.price}${v.unit}</div>
+            <div class="text-slate-800">₹${v.price}${v.unit}</div>
             <div class="flex items-center gap-2">
               <img class="h-6 w-6 rounded-full" src="https://i.pravatar.cc/64?u=${encodeURIComponent(v.owner)}" alt="${v.owner}"/>
-              <span class="text-white/80 flex items-center gap-1" title="Verified">
+              <span class="text-slate-700 flex items-center gap-1" title="Verified">
                 ${v.owner}
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" class="h-4 w-4 text-gold">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" class="h-4 w-4 text-emerald-600">
                   <circle cx="12" cy="12" r="10" stroke-width="1.8"/>
                   <path d="M7 12l3 3 7-7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
                 </svg>
               </span>
             </div>
           </div>
-          <div class="text-white/70 flex items-center gap-1">
+          <div class="text-slate-600 flex items-center gap-1">
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="h-4 w-4 text-gold">
               <path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
             </svg>
@@ -371,7 +454,7 @@
       document.getElementById('dImg').style.backgroundImage = `url('${v.img}')`;
       document.getElementById('dPrice').textContent = `₹${v.price}${v.unit}`;
       document.getElementById('dOwner').innerHTML = `${v.owner} • <span class="inline-flex items-center gap-1" title="Verified">
-        <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' class='h-4 w-4 text-gold'>
+        <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' class='h-4 w-4 text-emerald-600'>
           <circle cx='12' cy='12' r='10' stroke-width='1.8'/>
           <path d='M7 12l3 3 7-7' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/>
         </svg>
@@ -406,7 +489,13 @@
       const maxDist = Number(distRange.value);
       const typeVal = typeFilter.value;
       const minRating = ratingFilter.value === 'any' ? 0 : Number(ratingFilter.value);
-      let rows = vehicles.filter(v => v.price <= maxPrice && v.dist <= maxDist && v.rating >= minRating);
+      // recompute distance from pickup if available
+      const centerLL = pickupCoords || [map.getCenter().lat, map.getCenter().lng];
+      // include 4 global dummy vehicles around current center
+      const globals = globalDummies(centerLL);
+      const pool = [...vehicles, ...globals];
+      const withDist = pool.map(v => ({ ...v, dist: Number(haversineKm(centerLL, v.loc).toFixed(1)) }));
+      let rows = withDist.filter(v => v.price <= maxPrice && v.dist <= maxDist && v.rating >= minRating);
       if (typeVal !== 'any') rows = rows.filter(v => v.type === typeVal);
       priceVal.textContent = `≤ ₹${maxPrice}`;
       distVal.textContent = `≤ ${maxDist} km`;
@@ -417,12 +506,18 @@
       const recos = [];
       if (sortedByDist[0]) recos.push({ tag: 'Closest Match', v: sortedByDist[0] });
       if (sortedByPrice[0]) recos.push({ tag: 'Best Price', v: sortedByPrice[0] });
-      const soon = vehicles.find(v => !v.available);
+      const soon = withDist.find(v => !v.available);
       if (soon) recos.push({ tag: 'Available Soon', v: soon });
 
       renderList(rows);
       renderReco(recos);
       renderMarkers(rows);
+      // Also show nearby vehicles within distance that didn't match other filters
+      const nearby = withDist.filter(v => v.dist <= maxDist && !rows.some(r => r.id === v.id));
+      renderNearbyMarkers(nearby);
+      // Draw/update radius around pickup or map center
+      renderRadius(centerLL, maxDist);
+      drawRoute();
     }
 
     function renderList(rows) {
@@ -437,8 +532,8 @@
       wrap.innerHTML = '';
       items.forEach(({ tag, v }) => {
         const r = document.createElement('div');
-        r.className = 'rounded-xl border border-neutral-800/70 bg-panel p-3 hover:shadow-gold transition';
-        r.innerHTML = `<div class="text-xs text-gold mb-1">${tag}</div><div class="text-sm">${v.name} • ₹${v.price}${v.unit} • ${v.dist} km</div>`;
+        r.className = 'rounded-xl border border-slate-200 bg-white p-3 hover:shadow-md transition';
+        r.innerHTML = `<div class="text-xs text-blue-600 font-medium mb-1">${tag}</div><div class="text-sm text-slate-700">${v.name} • ₹${v.price}${v.unit} • ${v.dist} km</div>`;
         r.addEventListener('click', () => openDetail(v));
         wrap.appendChild(r);
       });
@@ -450,15 +545,106 @@
     ratingFilter.addEventListener('change', applyFilters);
     document.getElementById('availInput').addEventListener('change', applyFilters);
     document.getElementById('dtInput').addEventListener('change', applyFilters);
-    document.getElementById('locInput').addEventListener('input', (e) => {
-      const q = e.target.value.trim();
-      const box = document.getElementById('locSuggest');
-      if (!q) { box.classList.add('hidden'); box.innerHTML = ''; return; }
-      const sample = ['Bandra, Mumbai', 'Andheri, Mumbai', 'Powai, Mumbai', 'Worli, Mumbai'].filter(x => x.toLowerCase().includes(q.toLowerCase()));
-      box.innerHTML = sample.map(s => `<div class='px-2 py-1 hover:bg-white/5 cursor-pointer'>${s}</div>`).join('');
-      box.classList.remove('hidden');
-      Array.from(box.children).forEach(ch => ch.addEventListener('click', () => { e.target.value = ch.textContent; box.classList.add('hidden'); applyFilters(); }));
+
+    // Geocoding & UI refs
+    const pickupInput = document.getElementById('pickupInput');
+    const dropInput = document.getElementById('dropInput');
+    const pickupBox = document.getElementById('pickupSuggest');
+    const dropBox = document.getElementById('dropSuggest');
+    const clearPickup = document.getElementById('clearPickup');
+    const clearDrop = document.getElementById('clearDrop');
+    const routeInfo = document.getElementById('routeInfo');
+
+    const NOM_BASE = 'https://nominatim.openstreetmap.org';
+    const OSRM_BASE = 'https://router.project-osrm.org';
+
+    function debounce(fn, ms){ let t; return (...a)=>{ clearTimeout(t); t=setTimeout(()=>fn(...a), ms); }; }
+
+    async function geocode(q){
+      const url = `${NOM_BASE}/search?format=json&q=${encodeURIComponent(q)}&addressdetails=1&limit=5`; 
+      const res = await fetch(url, { headers: { 'Accept-Language':'en' } });
+      if(!res.ok) return [];
+      return res.json();
+    }
+    async function reverseGeocode([lat,lng]){
+      const url = `${NOM_BASE}/reverse?format=json&lat=${lat}&lon=${lng}`;
+      try{ const r=await fetch(url); if(!r.ok) return null; const j=await r.json(); return j.display_name || null; }catch{ return null; }
+    }
+    async function snapToRoad([lat,lng]){
+      try{
+        const url = `${OSRM_BASE}/nearest/v1/driving/${lng},${lat}?number=1`;
+        const r = await fetch(url); const j = await r.json();
+        if(j.code==='Ok' && j.waypoints && j.waypoints[0]){
+          const { location } = j.waypoints[0]; // [lng,lat]
+          return [location[1], location[0]];
+        }
+      }catch{}
+      return [lat,lng];
+    }
+    async function drawRoute(){
+      routeLayer.clearLayers(); routeInfo.classList.add('hidden');
+      if(!(pickupCoords && dropCoords)) return;
+      try{
+        const u = `${OSRM_BASE}/route/v1/driving/${pickupCoords[1]},${pickupCoords[0]};${dropCoords[1]},${dropCoords[0]}?overview=full&geometries=geojson`;
+        const r = await fetch(u); const j = await r.json();
+        if(j.code==='Ok' && j.routes && j.routes[0]){
+          const rt = j.routes[0];
+          routeLayer.addData(rt.geometry);
+          const km = (rt.distance/1000).toFixed(1); const mins = Math.round(rt.duration/60);
+          routeInfo.textContent = `Route: ${km} km • ~${mins} min`;
+          routeInfo.classList.remove('hidden');
+        }
+      }catch(err){ console.warn('[Availo] route error', err); }
+    }
+
+    // Suggestion dropdown rendering from Nominatim
+    const renderSuggest = (elBox, items, isPickup)=>{
+      elBox.innerHTML = items.map(it=>`<div class='px-2 py-1 hover:bg-white/5 cursor-pointer' data-lat='${it.lat}' data-lng='${it.lon}'>${it.display_name}</div>`).join('');
+      elBox.classList.toggle('hidden', items.length===0);
+      Array.from(elBox.children).forEach(ch=> ch.addEventListener('click', async ()=>{
+        const lat = parseFloat(ch.dataset.lat), lng = parseFloat(ch.dataset.lng);
+        const snapped = await snapToRoad([lat,lng]);
+        if(isPickup){ pickupCoords = snapped; pickupInput.value = ch.textContent; setPickupMarker(); map.setView(pickupCoords, 13); }
+        else { dropCoords = snapped; dropInput.value = ch.textContent; setDropMarker(); }
+        elBox.classList.add('hidden'); applyFilters();
+      }));
+    };
+    const debPickup = debounce(async (val)=>{ if(!val){ pickupBox.classList.add('hidden'); return; } try{ const r=await geocode(val); renderSuggest(pickupBox,r,true);}catch{} }, 300);
+    const debDrop = debounce(async (val)=>{ if(!val){ dropBox.classList.add('hidden'); return; } try{ const r=await geocode(val); renderSuggest(dropBox,r,false);}catch{} }, 300);
+    pickupInput.addEventListener('input', e=> debPickup(e.target.value));
+    dropInput.addEventListener('input', e=> debDrop(e.target.value));
+
+    // Markers (draggable)
+    function setPickupMarker(){
+      try{ if(pickupMarker){ pickupMarker.remove(); } }catch{}
+      if(!pickupCoords) return;
+      pickupMarker = L.marker(pickupCoords, { draggable:true }).addTo(markersLayer).bindTooltip('Pickup');
+      pickupMarker.on('dragend', async (ev)=>{ const ll = ev.target.getLatLng(); pickupCoords = await snapToRoad([ll.lat, ll.lng]); pickupMarker.setLatLng(pickupCoords); const name = await reverseGeocode(pickupCoords); if(name) pickupInput.value = name; applyFilters(); });
+    }
+    function setDropMarker(){
+      try{ if(dropMarker){ dropMarker.remove(); } }catch{}
+      if(!dropCoords) return;
+      dropMarker = L.marker(dropCoords, { draggable:true }).addTo(markersLayer).bindTooltip('Drop-off');
+      dropMarker.on('dragend', async (ev)=>{ const ll = ev.target.getLatLng(); dropCoords = await snapToRoad([ll.lat, ll.lng]); dropMarker.setLatLng(dropCoords); const name = await reverseGeocode(dropCoords); if(name) dropInput.value = name; drawRoute(); });
+    }
+
+    // GPS for pickup
+    document.getElementById('useGps').addEventListener('click', ()=>{
+      if(!navigator.geolocation){ alert('Geolocation not supported'); return; }
+      navigator.geolocation.getCurrentPosition(async pos => {
+        const raw = [pos.coords.latitude, pos.coords.longitude];
+        pickupCoords = await snapToRoad(raw);
+        const name = await reverseGeocode(pickupCoords);
+        if(name) pickupInput.value = name; else pickupInput.value = 'Your location';
+        setPickupMarker();
+        map.setView(pickupCoords, 13);
+        applyFilters();
+      }, ()=> alert('Could not get location'));
     });
+
+    // Clear buttons
+    clearPickup.addEventListener('click', ()=>{ pickupCoords=null; pickupInput.value=''; pickupBox.classList.add('hidden'); try{ pickupMarker && pickupMarker.remove(); }catch{} applyFilters(); });
+    clearDrop.addEventListener('click', ()=>{ dropCoords=null; dropInput.value=''; dropBox.classList.add('hidden'); try{ dropMarker && dropMarker.remove(); }catch{} drawRoute(); });
 
     document.getElementById('searchBtn').addEventListener('click', applyFilters);
 
@@ -485,8 +671,9 @@
       } catch (_) { }
     }
 
-    // Recompute distance when map moves
+    // Recompute distance when map moves (if pickup not set)
     map.on('moveend', () => {
+      if (pickupCoords) { renderMarkers(vehicles); return; }
       vehicles = vehicles.map(v => ({ ...v, dist: Number(haversineKm([map.getCenter().lat, map.getCenter().lng], v.loc).toFixed(1)) }));
       applyFilters();
     });

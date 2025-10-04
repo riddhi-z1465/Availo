@@ -314,7 +314,7 @@
   </div>
 
   <script type="module">
-    import { firebaseEnabled, onAuthState, uploadVehicleImage, addVehicle, fetchOwnerVehicles } from './js/firebase.js';
+    import { firebaseEnabled, onAuthState, uploadVehicleImage, addVehicle, updateVehicle, fetchOwnerVehicles } from './js/firebase.js';
     // Optional Firebase sign-out if SDK present; fallback to redirect
     const logoutBtn = document.getElementById('logoutBtn');
     logoutBtn.addEventListener('click', async () => {
@@ -358,6 +358,13 @@
 
     // Render vehicles
     const grid = document.getElementById('vehicleGrid');
+    function fmtLoc(loc, label){
+      if (label && typeof label === 'string') return label;
+      if (!loc) return 'Location';
+      if (typeof loc === 'string') return loc;
+      // Fallback: show a generic city label instead of raw coordinates
+      return 'Mumbai';
+    }
     function badgeClass(status) {
       if (status === 'Available') return 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30';
       if (status === 'Booked') return 'bg-amber-500/20 text-amber-300 border-amber-500/30';
@@ -373,12 +380,13 @@
             <h3 class="font-medium">${v.name}</h3>
             <span class="text-xs px-2 py-1 rounded-full border ${badgeClass(v.status)}">${v.status}</span>
           </div>
-          <div class="text-sm text-gray-700">₹${v.price}/hr • ${v.location}</div>
+          <div class="text-sm text-gray-700">₹${v.price}/hr • ${fmtLoc(v.location, v.locationLabel)}</div>
           <div class="flex gap-2 pt-2">
-            <button class="px-3 py-1.5 rounded-md bg-gray-100 hover:bg-gray-200 text-sm">Edit</button>
+            <button data-edit class="px-3 py-1.5 rounded-md bg-gray-100 hover:bg-gray-200 text-sm">Edit</button>
             <button data-toggle class="px-3 py-1.5 rounded-md bg-gold text-black hover:bg-goldDark text-sm">Toggle Availability</button>
           </div>
         </div>`;
+      div.querySelector('[data-edit]').addEventListener('click', () => openEdit(v));
       div.querySelector('[data-toggle]').addEventListener('click', () => {
         v.status = (v.status === 'Available') ? 'Booked' : 'Available';
         const badge = div.querySelector('span');
@@ -407,6 +415,7 @@
               type: v.type || 'Car',
               price: v.price || 0,
               location: v.location || 'Mumbai',
+              locationLabel: v.locationLabel || (typeof v.location === 'string' ? v.location : 'Mumbai'),
               status: v.status || 'Available',
               img: v.img || ''
             }));
@@ -456,9 +465,22 @@
     const closeBtn = document.getElementById('closeModal');
     const cancelBtn = document.getElementById('cancelModal');
     const form = document.getElementById('vehicleForm');
+    const submitBtn = form.querySelector('button[type="submit"]');
+    let editingId = null;
 
     function openModal() { modal.classList.remove('hidden'); modal.querySelector('#vModel').focus(); }
-    function closeModal() { modal.classList.add('hidden'); }
+    function closeModal() { modal.classList.add('hidden'); editingId = null; const h = modal.querySelector('h3'); if (h) h.textContent = 'Add Vehicle'; submitBtn.textContent = 'Save'; form.reset(); }
+    function openEdit(v){
+      editingId = v.id;
+      modal.classList.remove('hidden');
+      const h = modal.querySelector('h3');
+      if (h) h.textContent = 'Edit Vehicle';
+      form.querySelector('#vModel').value = v.name || '';
+      form.querySelector('#vType').value = v.type || 'Car';
+      form.querySelector('#vPrice').value = Number(v.price || 0);
+      submitBtn.textContent = 'Update';
+      modal.querySelector('#vModel').focus();
+    }
     openBtn.addEventListener('click', openModal);
     closeBtn.addEventListener('click', closeModal);
     cancelBtn.addEventListener('click', closeModal);
@@ -472,7 +494,27 @@
       const fileInput = form.querySelector('#vImg');
       const file = fileInput?.files?.[0] || null;
 
-      // If Firebase enabled, upload to Storage and save doc to Firestore
+      // EDIT FLOW
+      if (editingId) {
+        try {
+          let update = { name, type, price };
+          if (file) {
+            const imgUrl = await uploadVehicleImage(file, `vehicles/${ownerId}`);
+            update.img = imgUrl;
+          }
+          // Update backend when available
+          await updateVehicle(editingId, update);
+          // Update local list
+          vehicles = vehicles.map(v => v.id === editingId ? { ...v, ...update } : v);
+          renderGrid();
+          closeModal();
+          return;
+        } catch (err) {
+          console.warn('[Availo] Edit vehicle failed', err);
+        }
+      }
+
+      // ADD FLOW: If Firebase enabled, upload to Storage and save doc to Firestore
       if (firebaseEnabled) {
         try {
           let imgUrl = '';
@@ -481,6 +523,7 @@
             name, type, price,
             // Persist coordinates so Find page can plot and compute distance
             location: { lat: 19.076, lng: 72.878 },
+            locationLabel: 'Mumbai',
             status: 'Available',
             available: true,
             img: imgUrl,
@@ -504,6 +547,7 @@
           id: 'v-' + Math.random().toString(36).slice(2),
           name, type, price,
           location: 'Mumbai',
+          locationLabel: 'Mumbai',
           status: 'Available',
           img: imgUrl
         };

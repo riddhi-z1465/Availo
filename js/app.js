@@ -37,9 +37,10 @@ window.addEventListener('load', () => {
   }, 900);
 });
 
-// Footer year
+// Footer year (guard if element not present)
 document.addEventListener('DOMContentLoaded', () => {
-  document.getElementById('year').textContent = new Date().getFullYear();
+  const y = document.getElementById('year');
+  if (y) y.textContent = String(new Date().getFullYear());
 });
 
 // Navbar role switching (optional dynamic nav)
@@ -449,4 +450,33 @@ if (heroParallax) {
   };
   onScroll();
   window.addEventListener('scroll', onScroll, { passive: true });
+}
+
+// Scroll reveal for sections with .reveal
+document.addEventListener('DOMContentLoaded', () => {
+  const targets = Array.from(document.querySelectorAll('.reveal'));
+  if (!('IntersectionObserver' in window) || !targets.length) return;
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('reveal-in');
+        io.unobserve(e.target);
+      }
+    });
+  }, { root: null, rootMargin: '0px 0px -10% 0px', threshold: 0.15 });
+  targets.forEach(t => io.observe(t));
+});
+
+// Parallax for wave separators (slow subtle)
+const waves = Array.from(document.querySelectorAll('.wave-sep svg path'));
+if (waves.length) {
+  const slow = () => {
+    const y = window.scrollY || document.documentElement.scrollTop || 0;
+    const offset = (y * 0.03);
+    waves.forEach((p, i) => {
+      p.style.transform = `translate3d(0, ${offset}px, 0)`;
+      p.style.transition = 'transform 0.08s ease-out';
+    });
+  };
+  window.addEventListener('scroll', slow, { passive: true });
 }

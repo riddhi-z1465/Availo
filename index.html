@@ -115,19 +115,19 @@
                 <div class="device-body">
                     <div class="device-list-item">
                         <div>
-                            <strong>Nearby Cars</strong>
-                            <small>Live availability • dynamic pricing</small>
+                            <strong>Find Your Ride Now</strong>
+                            <small>Real-time fares • See how much you save</small>
                         </div>
-                        <button class="btn btn-mini">View</button>
+                        <button class="btn btn-mini">Book Now</button>
                     </div>
                     <img src="./assets/ride-illustration.jpg" alt="Map with car illustration"
-                        style="width:100%;border-radius:14px;border:1px solid #23252b" />
+                        style="width:100%;border-radius:14px;border:1px solid #23252b;box-shadow: 0 28px 48px -18px rgba(0,0,0,.55)" />
                     <div class="device-list-item">
                         <div>
-                            <strong>Smart ETA</strong>
-                            <small>Avg wait under 10 minutes</small>
+                            <strong>Quick Pickup</strong>
+                            <small>Pickups usually take less than 10 mins</small>
                         </div>
-                        <button class="btn btn-mini">Check</button>
+                        <button class="btn btn-mini">Check Pickup Time</button>
                     </div>
                 </div>
             </div>
@@ -140,7 +140,7 @@
     </section>
 
     <!-- Our Services -->
-    <section class="section services">
+    <section class="section services reveal">
         <div class="container">
             <div class="services-head">
                 <h2>Our Services</h2>
@@ -188,7 +188,7 @@
     </section>
 
     <!-- Stats Section -->
-    <section id="stats" class="section stats">
+    <section id="stats" class="section stats reveal">
         <div class="container stats-grid">
             <div class="stats-illustration" id="stats-parallax" data-parallax="1">
                 <div class="illustration-card" style="padding:0">
@@ -220,49 +220,49 @@
         </div>
         <div class="wave-sep">
             <svg viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
-                <path d="M0,32 C240,96 480,16 720,56 C960,96 1200,96 1440,64 L1440,120 L0,120 Z" fill="#dad7cd" />
+                <path d="M0,32 C240,96 480,16 720,56 C960,96 1200,96 1440,64 L1440,120 L0,120 Z" fill="#ffffff" />
             </svg>
         </div>
     </section>
 
     <!-- Stats Map Script: initialize Leaflet map for #stats-map -->
     <script>
-      (function(){
-        function run(){
-          const el = document.getElementById('stats-map');
-          if(!el || !window.L) return;
-          const fallback = { lat: 19.076, lng: 72.878 }; // Mumbai fallback
-          function init(center){
-            const map = L.map('stats-map', { zoomControl: true }).setView([center.lat, center.lng], 13);
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(map);
-            setTimeout(()=>{ try{ map.invalidateSize(false); }catch(_){ } }, 150);
-            window.addEventListener('resize', ()=>{ try{ map.invalidateSize(false); }catch(_){ } });
+        (function () {
+            function run() {
+                const el = document.getElementById('stats-map');
+                if (!el || !window.L) return;
+                const fallback = { lat: 19.076, lng: 72.878 }; // Mumbai fallback
+                function init(center) {
+                    const map = L.map('stats-map', { zoomControl: true }).setView([center.lat, center.lng], 13);
+                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap' }).addTo(map);
+                    setTimeout(() => { try { map.invalidateSize(false); } catch (_) { } }, 150);
+                    window.addEventListener('resize', () => { try { map.invalidateSize(false); } catch (_) { } });
 
-            const user = L.circleMarker([center.lat, center.lng], { radius: 7, color: '#ffffff', weight: 2, fillColor: '#1e90ff', fillOpacity: 0.95 }).addTo(map).bindTooltip('You are here');
-            const carIcon = L.icon({ iconUrl: './assets/icons/carEconomy.webp', iconSize: [28, 20], iconAnchor: [14, 10] });
-            const markers = [user];
-            for(let i=0;i<5;i++){
-              const dlat=(Math.random()-0.5)*0.02, dlng=(Math.random()-0.5)*0.02;
-              const m=L.marker([center.lat+dlat, center.lng+dlng], { icon: carIcon }).addTo(map);
-              m.bindTooltip('Available Ride'); markers.push(m);
+                    const user = L.circleMarker([center.lat, center.lng], { radius: 7, color: '#ffffff', weight: 2, fillColor: '#1e90ff', fillOpacity: 0.95 }).addTo(map).bindTooltip('You are here');
+                    const carIcon = L.icon({ iconUrl: './assets/icons/carEconomy.webp', iconSize: [28, 20], iconAnchor: [14, 10] });
+                    const markers = [user];
+                    for (let i = 0; i < 5; i++) {
+                        const dlat = (Math.random() - 0.5) * 0.02, dlng = (Math.random() - 0.5) * 0.02;
+                        const m = L.marker([center.lat + dlat, center.lng + dlng], { icon: carIcon }).addTo(map);
+                        m.bindTooltip('Available Ride'); markers.push(m);
+                    }
+                    const group = L.featureGroup(markers);
+                    try { map.fitBounds(group.getBounds().pad(0.2)); } catch (_) { }
+                }
+                if (navigator.geolocation) {
+                    navigator.geolocation.getCurrentPosition(
+                        pos => init({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
+                        () => init(fallback),
+                        { enableHighAccuracy: true, timeout: 5000, maximumAge: 2000 }
+                    );
+                } else { init(fallback); }
             }
-            const group = L.featureGroup(markers);
-            try { map.fitBounds(group.getBounds().pad(0.2)); } catch(_){ }
-          }
-          if(navigator.geolocation){
-            navigator.geolocation.getCurrentPosition(
-              pos => init({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
-              () => init(fallback),
-              { enableHighAccuracy: true, timeout: 5000, maximumAge: 2000 }
-            );
-          } else { init(fallback); }
-        }
-        if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', run); else run();
-      })();
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
+        })();
     </script>
 
     <!-- Mid CTA -->
-    <section class="section mid-cta">
+    <section class="section mid-cta reveal">
         <div class="container text-center">
             <h2>Your ride. Always available.</h2>
             <p class="muted">Smart availability optimization ensures there’s always a vehicle ready when you need it.
@@ -270,61 +270,38 @@
         </div>
         <div class="wave-sep">
             <svg viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
-                <path d="M0,64 C240,0 480,120 720,72 C960,24 1200,24 1440,72 L1440,120 L0,120 Z" fill="#0f1014" />
+                <path d="M0,64 C240,0 480,120 720,72 C960,24 1200,24 1440,72 L1440,120 L0,120 Z" fill="#e9ecef" />
             </svg>
         </div>
     </section>
 
     <!-- App Showcase -->
-    <section class="section app-showcase">
+    <section class="section app-showcase reveal">
         <div class="container app-grid">
             <div class="app-visual" aria-hidden="true">
-                <div class="phone phone--left">
-                    <div class="phone-screen">
-                        <div class="screen-top">
-                            <div class="pill"></div>
-                        </div>
-                        <div class="screen-card">
-                            <div class="thumb car"></div>
-                            <div>
-                                <strong>Tesla Model S</strong>
-                                <small>₹2,912 • 4.9★</small>
-                            </div>
-                        </div>
-                        <div class="screen-map"></div>
-                        <div class="screen-row">
-                            <div class="stat">3 offers</div>
-                            <div class="stat">22 offers</div>
-                        </div>
-                        <div class="screen-cta">Open the Car</div>
-                    </div>
-                </div>
-                <div class="phone phone--right">
-                    <div class="phone-screen">
-                        <div class="screen-top">
-                            <div class="pill"></div>
-                        </div>
-                        <div class="screen-time">06:28</div>
-                        <div class="screen-map small"></div>
-                        <div class="screen-cta alt">Start Engine</div>
-                    </div>
-                </div>
+                <img src="./assets/AvailoPhone.jpeg" alt="Availo app preview on phones" class="app-phone-img"/>
             </div>
             <div class="app-content">
-                <div class="kicker">CONVENIENT INTERACTION</div>
-                <h2 class="title">Modern App</h2>
-                <p class="muted">We developed a simple and functional app. It is built in such a way as to simplify the
-                    problem of the car selection and rental process. View the location, statement, and other information
-                    about each of the vehicles in one click.</p>
+                <!-- <div class="kicker">CONVENIENT INTERACTION</div> -->
+                <h2 class="title">Your City, Your Ride</h2>
+                <p class="muted">Navigate your city with confidence. Availo connects you to nearby verified drivers in just a few taps.
+                    From morning commutes to late-night returns — Availo’s got you covered, safely and quickly.</p>
                 <div class="btns">
-                    <a href="#" class="btn btn-gold"> Download App</a>
+                    <a href="#" class="btn btn-gold btn-icon" aria-label="Download the Availo app">
+                        <svg class="icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="7 10 12 15 17 10"/>
+                            <line x1="12" y1="15" x2="12" y2="3"/>
+                        </svg>
+                        <span>Download App</span>
+                    </a>
                 </div>
             </div>
         </div>
     </section>
 
     <!-- Features Grid -->
-    <section class="section features">
+    <section class="section features reveal">
         <div class="container">
             <div class="features-grid">
                 <article class="feature">
@@ -396,7 +373,7 @@
     </section>
 
     <!-- Testimonials -->
-    <section class="section testimonials" id="testimonials">
+    <section class="section testimonials reveal" id="testimonials">
         <div class="container">
             <div class="t-head">
                 <h2>What Our Riders Say</h2>
@@ -412,7 +389,8 @@
                         </div>
                     </div>
                     <div class="t-stars" aria-label="5 star rating">★★★★★</div>
-                    <p class="t-text">Got a car within 5 minutes at 6am. Clean, verified, and the pricing was clear. My go‑to for airport runs.</p>
+                    <p class="t-text">Got a car within 5 minutes at 6am. Clean, verified, and the pricing was clear. My
+                        go‑to for airport runs.</p>
                 </article>
                 <article class="t-card">
                     <div class="t-user">
@@ -423,7 +401,8 @@
                         </div>
                     </div>
                     <div class="t-stars" aria-label="4.5 star rating">★★★★☆</div>
-                    <p class="t-text">Love the EV options and the real‑time availability. The app feels fast and the map is super accurate.</p>
+                    <p class="t-text">Love the EV options and the real‑time availability. The app feels fast and the map
+                        is super accurate.</p>
                 </article>
                 <article class="t-card">
                     <div class="t-user">
@@ -434,7 +413,8 @@
                         </div>
                     </div>
                     <div class="t-stars" aria-label="5 star rating">★★★★★</div>
-                    <p class="t-text">Booking was seamless. Driver arrived on time and the support team was responsive when I had a query.</p>
+                    <p class="t-text">Booking was seamless. Driver arrived on time and the support team was responsive
+                        when I had a query.</p>
                 </article>
                 <article class="t-card">
                     <div class="t-user">
@@ -445,83 +425,84 @@
                         </div>
                     </div>
                     <div class="t-stars" aria-label="4.5 star rating">★★★★☆</div>
-                    <p class="t-text">Reliable rides even late at night. The rewards and offers are a nice bonus on frequent trips!</p>
+                    <p class="t-text">Reliable rides even late at night. The rewards and offers are a nice bonus on
+                        frequent trips!</p>
                 </article>
             </div>
         </div>
     </section>
 
     <script>
-      // Optional: mark testimonials as loaded for any future JS hooks
-      document.addEventListener('DOMContentLoaded', ()=>{
-        document.getElementById('testimonials')?.classList.add('loaded');
-      });
+        // Optional: mark testimonials as loaded for any future JS hooks
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('testimonials')?.classList.add('loaded');
+        });
     </script>
 
-    <footer class="footer">
-      <div class="container">
-        <div class="f-grid">
-          <div class="f-brand">
-            <div class="f-logo">
-              <img src="./assets/logo.svg" alt="Availo logo" />
-              <span class="f-logo-text">Availo</span>
-            </div>
-            <p class="tagline">Your ride. Always available.</p>
-          </div>
+    <footer class="footer reveal">
+        <div class="container">
+            <div class="f-grid">
+                <div class="f-brand">
+                    <div class="f-logo">
+                        <img src="./assets/logo.svg" alt="Availo logo" />
+                        <span class="f-logo-text">Availo</span>
+                    </div>
+                    <p class="tagline">Your ride. Always available.</p>
+                </div>
 
-          <nav class="f-col">
-            <div class="f-title">Quick Links</div>
-            <ul class="f-links">
-              <li><a href="#home">Home</a></li>
-              <li><a href="./find.html">Find Vehicle</a></li>
-              <li><a href="./owner-dashboard.html">List Your Vehicle</a></li>
-              <li><a href="./rewards.html">Rewards & Offers</a></li>
-              <li><a href="./help.html">Help & Support</a></li>
-            </ul>
-          </nav>
+                <nav class="f-col">
+                    <div class="f-title">Quick Links</div>
+                    <ul class="f-links">
+                        <li><a href="#home">Home</a></li>
+                        <li><a href="./find.html">Find Vehicle</a></li>
+                        <li><a href="./owner-dashboard.html">List Your Vehicle</a></li>
+                        <li><a href="./rewards.html">Rewards & Offers</a></li>
+                        <li><a href="./help.html">Help & Support</a></li>
+                    </ul>
+                </nav>
 
-          <nav class="f-col">
-            <div class="f-title">Company</div>
-            <ul class="f-links">
-              <li><a href="#about">About Us</a></li>
-              <li><a href="#careers">Careers</a></li>
-              <li><a href="#privacy">Privacy Policy</a></li>
-              <li><a href="#terms">Terms & Conditions</a></li>
-            </ul>
-          </nav>
+                <nav class="f-col">
+                    <div class="f-title">Company</div>
+                    <ul class="f-links">
+                        <li><a href="#about">About Us</a></li>
+                        <li><a href="#careers">Careers</a></li>
+                        <li><a href="#privacy">Privacy Policy</a></li>
+                        <li><a href="#terms">Terms & Conditions</a></li>
+                    </ul>
+                </nav>
 
-          <div class="f-col">
-            <div class="f-title">Connect With Us</div>
-            <div class="f-social">
-              <a class="f-social-icon" href="#" aria-label="Facebook" title="Facebook">f</a>
-              <a class="f-social-icon" href="#" aria-label="Instagram" title="Instagram">📸</a>
-              <a class="f-social-icon" href="#" aria-label="Twitter" title="Twitter">𝕏</a>
-              <a class="f-social-icon" href="#" aria-label="LinkedIn" title="LinkedIn">in</a>
+                <div class="f-col">
+                    <div class="f-title">Connect With Us</div>
+                    <div class="f-social">
+                        <a class="f-social-icon" href="#" aria-label="Facebook" title="Facebook">f</a>
+                        <a class="f-social-icon" href="#" aria-label="Instagram" title="Instagram">📸</a>
+                        <a class="f-social-icon" href="#" aria-label="Twitter" title="Twitter">𝕏</a>
+                        <a class="f-social-icon" href="#" aria-label="LinkedIn" title="LinkedIn">in</a>
+                    </div>
+                    <div class="f-stores">
+                        <a class="store-badge ios" href="#" aria-label="Download on the App Store">
+                            <span class="sb-icon"></span>
+                            <span class="sb-text">
+                                <small>Download on the</small>
+                                <strong>App Store</strong>
+                            </span>
+                        </a>
+                        <a class="store-badge gp" href="#" aria-label="Get it on Google Play">
+                            <span class="sb-icon">▶︎</span>
+                            <span class="sb-text">
+                                <small>Get it on</small>
+                                <strong>Google Play</strong>
+                            </span>
+                        </a>
+                    </div>
+                </div>
             </div>
-            <div class="f-stores">
-              <a class="store-badge ios" href="#" aria-label="Download on the App Store">
-                <span class="sb-icon"></span>
-                <span class="sb-text">
-                  <small>Download on the</small>
-                  <strong>App Store</strong>
-                </span>
-              </a>
-              <a class="store-badge gp" href="#" aria-label="Get it on Google Play">
-                <span class="sb-icon">▶︎</span>
-                <span class="sb-text">
-                  <small>Get it on</small>
-                  <strong>Google Play</strong>
-                </span>
-              </a>
+
+            <div class="f-bottom">
+                <div class="divider"></div>
+                <div class="f-copy">© 2025 Availo. All rights reserved.</div>
             </div>
-          </div>
         </div>
-
-        <div class="f-bottom">
-          <div class="divider"></div>
-          <div class="f-copy">© 2025 Availo. All rights reserved.</div>
-        </div>
-      </div>
     </footer>
 
     <script type="module" src="./js/app.js?v=6"></script>

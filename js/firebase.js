@@ -160,6 +160,22 @@ export async function addVehicle(vehicle) {
   return { id: ref.id };
 }
 
+// Update existing vehicle
+export async function updateVehicle(id, data) {
+  if (!id) throw new Error('Missing vehicle id');
+  if (!firebaseEnabled) {
+    console.log('[Availo] Dev updateVehicle', id, data);
+    return true;
+  }
+  try {
+    await db.collection('Vehicles').doc(id).update(data);
+    return true;
+  } catch (err) {
+    console.warn('[Availo] Update vehicle failed:', err?.code || err?.message);
+    return false;
+  }
+}
+
 export async function fetchOwnerVehicles(ownerId) {
   if (!firebaseEnabled) {
     return [];
