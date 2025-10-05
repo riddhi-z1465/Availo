@@ -43,6 +43,8 @@
     .gold-outline:hover {
       background: rgba(212, 175, 55, .08);
     }
+    /* Ensure modal mini map does not block button clicks below it */
+    #dMiniMap { pointer-events: none; }
   </style>
 </head>
 
@@ -481,6 +483,34 @@
         miniMap.setView(v.loc, 14);
         L.marker(v.loc, { icon: goldIcon() }).addTo(miniMap);
       }, 50);
+
+      // Wire Confirm Booking: send user to booking page with context
+      const dConfirm = document.getElementById('dConfirm');
+      dConfirm.onclick = () => {
+        // Basic fare estimate using price and distance if available
+        const km = typeof v.dist === 'number' ? v.dist : 5;
+        const base = Number(v.price || 0);
+        const est = Math.max(60, Math.round(base * (km / 5 || 1)));
+        // Coordinates: prefer user-selected pickup/drop; fallback to vehicle location and a nearby offset
+        const pLL = pickupCoords || v.loc || [map.getCenter().lat, map.getCenter().lng];
+        const dLL = dropCoords || [pLL[0] + 0.01, pLL[1] + 0.01];
+        const params = new URLSearchParams({
+          vehicleId: v.id,
+          vehicleName: v.name,
+          vehicleType: v.type,
+          price: String(v.price || ''),
+          unit: v.unit || '/hr',
+          pickup: pickupInput?.value || 'Pickup',
+          drop: dropInput?.value || 'Drop-off',
+          km: String(km),
+          fare: String(est),
+          pLat: String(pLL[0]),
+          pLng: String(pLL[1]),
+          dLat: String(dLL[0]),
+          dLng: String(dLL[1])
+        });
+        window.location.href = `./booking.html?${params.toString()}`;
+      };
     }
     document.getElementById('dClose').addEventListener('click', () => document.getElementById('detailModal').classList.add('hidden'));
 

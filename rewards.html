@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -10,6 +11,7 @@
   <link rel="stylesheet" href="./styles.css" />
   <link rel="stylesheet" href="./rewards.css" />
 </head>
+
 <body>
   <!-- Loader -->
   <div id="loader" class="loader">
@@ -38,7 +40,7 @@
       <button id="role-owner" class="btn btn-ghost">Owner</button>
       <div class="nav-profile" id="nav-profile-wrap" style="display:none">
         <button id="nav-profile-btn" class="avatar-btn" aria-haspopup="true" aria-expanded="false" title="Account">
-          <img alt="Profile"/>
+          <img alt="Profile" />
         </button>
         <div id="nav-profile-menu" class="dropdown-menu" role="menu" aria-hidden="true">
           <a href="./profile.html" class="dropdown-item"><span>My Profile</span></a>
@@ -102,7 +104,9 @@
             </div>
           </div>
           <div class="progress-wrap">
-            <div class="progress-bar"><div id="rw-progress" class="progress-fill" style="width:0%"></div></div>
+            <div class="progress-bar">
+              <div id="rw-progress" class="progress-fill" style="width:0%"></div>
+            </div>
             <div class="progress-label"><span id="rw-progress-text">0 / 1000 pts to Silver</span></div>
           </div>
         </div>
@@ -124,22 +128,43 @@
           <div class="tier-icon" aria-hidden="true"></div>
           <h3>Bronze</h3>
           <p class="muted">5% cashback on rides.</p>
-          <div class="mini-progress"><div class="bar"><div class="fill" style="width:25%"></div></div><small>Level 1</small></div>
-          <ul class="points"><li>Earn 1x points</li><li>Basic support</li></ul>
+          <div class="mini-progress">
+            <div class="bar">
+              <div class="fill" style="width:25%"></div>
+            </div><small>Level 1</small>
+          </div>
+          <ul class="points">
+            <li>Earn 1x points</li>
+            <li>Basic support</li>
+          </ul>
         </article>
         <article class="tier-card silver">
           <div class="tier-icon" aria-hidden="true"></div>
           <h3>Silver</h3>
           <p class="muted">10% + free priority booking once a month.</p>
-          <div class="mini-progress"><div class="bar"><div class="fill" style="width:60%"></div></div><small>Level 2</small></div>
-          <ul class="points"><li>Earn 1.25x points</li><li>Priority booking (1/mo)</li></ul>
+          <div class="mini-progress">
+            <div class="bar">
+              <div class="fill" style="width:60%"></div>
+            </div><small>Level 2</small>
+          </div>
+          <ul class="points">
+            <li>Earn 1.25x points</li>
+            <li>Priority booking (1/mo)</li>
+          </ul>
         </article>
         <article class="tier-card gold">
           <div class="tier-icon" aria-hidden="true"></div>
           <h3>Gold</h3>
           <p class="muted">15% cashback + free ride every 10 rides.</p>
-          <div class="mini-progress"><div class="bar"><div class="fill" style="width:90%"></div></div><small>Level 3</small></div>
-          <ul class="points"><li>Earn 1.5x points</li><li>Free ride per 10 rides</li></ul>
+          <div class="mini-progress">
+            <div class="bar">
+              <div class="fill" style="width:90%"></div>
+            </div><small>Level 3</small>
+          </div>
+          <ul class="points">
+            <li>Earn 1.5x points</li>
+            <li>Free ride per 10 rides</li>
+          </ul>
         </article>
       </div>
     </div>
@@ -176,9 +201,18 @@
         <div class="offer-card">
           <h3>Partner Perks</h3>
           <div class="partners">
-            <div class="partner"><div class="logo">⛽️</div><div><strong>FuelUp</strong><small>₹50 off refuels over ₹500</small></div></div>
-            <div class="partner"><div class="logo">🍔</div><div><strong>Grill House</strong><small>Free drink with Availo receipt</small></div></div>
-            <div class="partner"><div class="logo">🛍️</div><div><strong>City Mart</strong><small>5% off above ₹999</small></div></div>
+            <div class="partner">
+              <div class="logo">⛽️</div>
+              <div><strong>FuelUp</strong><small>₹50 off refuels over ₹500</small></div>
+            </div>
+            <div class="partner">
+              <div class="logo">🍔</div>
+              <div><strong>Grill House</strong><small>Free drink with Availo receipt</small></div>
+            </div>
+            <div class="partner">
+              <div class="logo">🛍️</div>
+              <div><strong>City Mart</strong><small>5% off above ₹999</small></div>
+            </div>
           </div>
         </div>
       </div>
@@ -190,9 +224,31 @@
     <div class="container">
       <h2 class="text-center">How It Works</h2>
       <div class="how-steps">
-        <div class="how-step"><div class="how-icon">🚘</div><h4>Book a ride</h4><p class="muted">Pick the best vehicle near you.</p></div>
-        <div class="how-step"><div class="how-icon">⭐</div><h4>Earn points</h4><p class="muted">Points accrue automatically.</p></div>
-        <div class="how-step"><div class="how-icon">🎁</div><h4>Redeem rewards</h4><p class="muted">Use points for credits & perks.</p></div>
+        <div class="how-step">
+          <div class="how-icon">
+            <img src="./assets/icons/auto.webp" alt="Book a ride" width="24" height="24" style="display:inline-block" />
+          </div>
+          <h4>Book a ride</h4>
+          <p class="muted">Pick the best vehicle near you.</p>
+        </div>
+        <div class="how-step">
+          <div class="how-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="currentColor"
+              style="color:var(--gold)">
+              <path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
+            </svg>
+          </div>
+          <h4>Earn points</h4>
+          <p class="muted">Points accrue automatically.</p>
+        </div>
+        <div class="how-step">
+          <div class="how-icon">
+            <img src="./assets/icons/parcel.webp" alt="Redeem rewards" width="24" height="24"
+              style="display:inline-block" />
+          </div>
+          <h4>Redeem rewards</h4>
+          <p class="muted">Use points for credits & perks.</p>
+        </div>
       </div>
     </div>
   </section>
@@ -232,4 +288,5 @@
   <script type="module" src="./js/rewards.js"></script>
   <noscript>This app requires JavaScript enabled.</noscript>
 </body>
+
 </html>

@@ -125,8 +125,9 @@
       <div class="flex items-center gap-2">
         <button id="logoutBtn" class="px-3 py-1.5 rounded-md gold-outline text-sm transition">Logout</button>
         <button class="md:hidden p-2 rounded hover:bg-gray-100" id="menuBtn" aria-label="Menu">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" class="h-5 w-5 text-gray-800">
-            <path d="M3 6h18M3 12h18M3 18h18" stroke-width="2" stroke-linecap="round"/>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            class="h-5 w-5 text-gray-800">
+            <path d="M3 6h18M3 12h18M3 18h18" stroke-width="2" stroke-linecap="round" />
           </svg>
         </button>
       </div>
@@ -159,7 +160,8 @@
           <h2 class="text-xl font-semibold">Fleet</h2>
           <button id="addVehicleBtn"
             class="inline-flex items-center gap-2 bg-gold hover:bg-goldDark text-black font-medium px-4 py-2 rounded-md transition">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" class="h-5 w-5">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              class="h-5 w-5">
               <path d="M12 5v14M5 12h14" stroke-width="2" stroke-linecap="round" />
             </svg>
             Add New Vehicle
@@ -222,9 +224,7 @@
       <section id="map" class="space-y-4">
         <h2 class="text-xl font-semibold">Vehicle Locations</h2>
         <div class="rounded-xl border border-neutral-200 bg-white p-3">
-          <div
-            class="h-64 w-full rounded-lg bg-[url('https://static.vecteezy.com/system/resources/previews/002/002/382/non_2x/dark-world-map-with-continents-free-vector.jpg')] bg-cover bg-center opacity-80">
-          </div>
+          <div class="h-64 w-full rounded-lg bg-[url('./assets/LandingPage.jpg')] bg-cover bg-center opacity-80"></div>
         </div>
       </section>
     </div>
@@ -264,7 +264,7 @@
         <h3 class="text-lg font-semibold">Add Vehicle</h3>
         <button id="closeModal" class="text-gray-500 hover:text-gray-700" aria-label="Close">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" class="h-5 w-5">
-            <path d="M6 6l12 12M18 6l-12 12" stroke-width="2" stroke-linecap="round"/>
+            <path d="M6 6l12 12M18 6l-12 12" stroke-width="2" stroke-linecap="round" />
           </svg>
         </button>
       </div>
@@ -314,7 +314,7 @@
   </div>
 
   <script type="module">
-    import { firebaseEnabled, onAuthState, uploadVehicleImage, addVehicle, updateVehicle, fetchOwnerVehicles } from './js/firebase.js';
+    import * as FB from './js/firebase.js?v=2';
     // Optional Firebase sign-out if SDK present; fallback to redirect
     const logoutBtn = document.getElementById('logoutBtn');
     logoutBtn.addEventListener('click', async () => {
@@ -341,9 +341,9 @@
 
     // Vehicles data; will be populated from Firestore if enabled, else demo fallback when rendering first time
     let vehicles = [
-      { id: 'v1', name: 'City Hatch', type: 'Car', price: 150, location: 'Bandra, Mumbai', status: 'Available', img: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?q=80&w=1200&auto=format&fit=crop' },
-      { id: 'v2', name: 'E-Scooter S1', type: 'Scooter', price: 45, location: 'Andheri, Mumbai', status: 'Booked', img: 'https://images.unsplash.com/photo-1548287966-2152c11d31b7?q=80&w=1200&auto=format&fit=crop' },
-      { id: 'v3', name: 'EV Compact', type: 'EV', price: 180, location: 'Powai, Mumbai', status: 'In Maintenance', img: 'https://images.unsplash.com/photo-1549921296-3fd62b757d94?q=80&w=1200&auto=format&fit=crop' }
+      { id: 'v1', name: 'City Hatch', type: 'Car', price: 150, location: 'Bandra, Mumbai', status: 'Available', img: './assets/icons/carEconomy.webp' },
+      { id: 'v2', name: 'E-Scooter S1', type: 'Scooter', price: 45, location: 'Andheri, Mumbai', status: 'Booked', img: './assets/icons/autoShare.webp' },
+      { id: 'v3', name: 'EV Compact', type: 'EV', price: 180, location: 'Powai, Mumbai', status: 'In Maintenance', img: './assets/icons/carPremium.webp' }
     ];
     const bookings = [
       { customer: 'Aarav S.', vehicle: 'City Hatch', start: '2025-10-01 09:00', end: '2025-10-01 11:00', status: 'Upcoming' },
@@ -358,7 +358,7 @@
 
     // Render vehicles
     const grid = document.getElementById('vehicleGrid');
-    function fmtLoc(loc, label){
+    function fmtLoc(loc, label) {
       if (label && typeof label === 'string') return label;
       if (!loc) return 'Location';
       if (typeof loc === 'string') return loc;
@@ -403,11 +403,11 @@
 
     // Load owner's vehicles from Firestore after auth (if Firebase is enabled)
     let ownerId = 'guest';
-    onAuthState(async (user) => {
+    FB.onAuthState(async (user) => {
       ownerId = user?.uid || 'guest';
-      if (firebaseEnabled) {
+      if (FB.firebaseEnabled) {
         try {
-          const list = await fetchOwnerVehicles(ownerId);
+          const list = await FB.fetchOwnerVehicles(ownerId);
           if (Array.isArray(list) && list.length) {
             vehicles = list.map(v => ({
               id: v.id,
@@ -470,7 +470,7 @@
 
     function openModal() { modal.classList.remove('hidden'); modal.querySelector('#vModel').focus(); }
     function closeModal() { modal.classList.add('hidden'); editingId = null; const h = modal.querySelector('h3'); if (h) h.textContent = 'Add Vehicle'; submitBtn.textContent = 'Save'; form.reset(); }
-    function openEdit(v){
+    function openEdit(v) {
       editingId = v.id;
       modal.classList.remove('hidden');
       const h = modal.querySelector('h3');
@@ -499,11 +499,11 @@
         try {
           let update = { name, type, price };
           if (file) {
-            const imgUrl = await uploadVehicleImage(file, `vehicles/${ownerId}`);
+            const imgUrl = await FB.uploadVehicleImage(file, `vehicles/${ownerId}`);
             update.img = imgUrl;
           }
           // Update backend when available
-          await updateVehicle(editingId, update);
+          await FB.updateVehicle(editingId, update);
           // Update local list
           vehicles = vehicles.map(v => v.id === editingId ? { ...v, ...update } : v);
           renderGrid();
@@ -515,10 +515,10 @@
       }
 
       // ADD FLOW: If Firebase enabled, upload to Storage and save doc to Firestore
-      if (firebaseEnabled) {
+      if (FB.firebaseEnabled) {
         try {
           let imgUrl = '';
-          if (file) { imgUrl = await uploadVehicleImage(file, `vehicles/${ownerId}`); }
+          if (file) { imgUrl = await FB.uploadVehicleImage(file, `vehicles/${ownerId}`); }
           const doc = {
             name, type, price,
             // Persist coordinates so Find page can plot and compute distance
@@ -530,7 +530,7 @@
             ownerId,
             createdAt: new Date().toISOString()
           };
-          const { id } = await addVehicle(doc);
+          const { id } = await FB.addVehicle(doc);
           vehicles.unshift({ id, ...doc });
           renderGrid();
           closeModal();

@@ -123,6 +123,46 @@ export function subscribeVehicleUpdates(cb) {
   }
 }
 
+// Booking realtime subscription
+export function subscribeBooking(bookingId, cb) {
+  if (!bookingId) throw new Error('Missing bookingId');
+  if (!firebaseEnabled) {
+    const mock = { id: bookingId, status: 'pending' };
+    cb(mock);
+    const t = setTimeout(() => cb({ ...mock, status: 'confirmed', driver: { name: 'Rahul', vehicleNo: 'MH01-AB-1234', phone: '+91-90000-00000' }, etaMins: 7 }), 1500);
+    return () => clearTimeout(t);
+  }
+  try {
+    return db.collection('Bookings').doc(bookingId).onSnapshot(doc => {
+      cb({ id: doc.id, ...doc.data() });
+    }, err => console.warn('[Availo] Booking subscribe failed:', err?.code || err?.message));
+  } catch (err) {
+    console.warn('[Availo] Booking subscribe error:', err?.code || err?.message);
+    return () => { };
+  }
+}
+
+// Update booking status
+export async function updateBookingStatus(bookingId, data) {
+  if (!bookingId) throw new Error('Missing bookingId');
+  if (!firebaseEnabled) {
+    console.log('[Availo] Dev updateBookingStatus', bookingId, data);
+    return true;
+  }
+  try {
+    await db.collection('Bookings').doc(bookingId).update(data);
+    return true;
+  } catch (err) {
+    console.warn('[Availo] Update booking failed:', err?.code || err?.message);
+    return false;
+  }
+}
+
+// Cancel booking convenience
+export async function cancelBooking(bookingId) {
+  return updateBookingStatus(bookingId, { status: 'canceled' });
+}
+
 export async function requestNotificationPermission() {
   if (!('Notification' in window)) return false;
   const res = await Notification.requestPermission();
