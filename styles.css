@@ -28,7 +28,7 @@ img{display:block;max-width:100%}
   position:fixed;inset:0;display:flex;align-items:center;justify-content:center;gap:16px;
   background:var(--black);z-index:9999;transition:opacity .6s ease, visibility .6s ease;
 }
-.loader.hidden{opacity:0;visibility:hidden}
+.loader.hidden{opacity:0;visibility:hidden;transition-duration:1.25s}
 .spinner{
   width:48px;height:48px;border-radius:50%;
   border:3px solid rgba(212,175,55,.2);
@@ -37,6 +37,11 @@ img{display:block;max-width:100%}
 }
 .logo-text{font-weight:800;letter-spacing:.2em;color:var(--gold)}
 @keyframes spin{to{transform:rotate(360deg)}}
+
+@media (prefers-reduced-motion: reduce){
+  .loader{transition:none}
+  .loader.hidden{transition:none}
+}
 
 /* Navbar */
 .navbar{

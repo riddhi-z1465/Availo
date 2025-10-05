@@ -1,5 +1,5 @@
-const STATIC_CACHE='availo-static-v10';
-const DYNAMIC_CACHE='availo-dynamic-v10';
+const STATIC_CACHE='availo-static-v11';
+const DYNAMIC_CACHE='availo-dynamic-v11';
 // Use relative asset keys so the worker works under subpaths (e.g., GitHub Pages project sites)
 const ASSETS=[
   './',
@@ -28,7 +28,13 @@ self.addEventListener('install',e=>{
   self.skipWaiting();
 });
 self.addEventListener('activate',e=>{
-  e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>![STATIC_CACHE,DYNAMIC_CACHE].includes(k)).map(k=>caches.delete(k)))));
+  e.waitUntil((async ()=>{
+    // Clean old caches
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(k=>![STATIC_CACHE,DYNAMIC_CACHE].includes(k)).map(k=>caches.delete(k)));
+    // Turn on navigation preload (faster HTML response on refresh)
+    try{ if(self.registration.navigationPreload) await self.registration.navigationPreload.enable(); }catch(_){ }
+  })());
   self.clients.claim();
 });
 
@@ -45,11 +51,30 @@ self.addEventListener('fetch',e=>{
     : null;
   const isHTML = e.request.destination === 'document' || (e.request.headers.get('accept')||'').includes('text/html');
 
-  // Always network-first for HTML to prevent stale pages
+  // HTML: network with short timeout; fallback to cached for instant paint; update cache in background
   if(isHTML){
-    e.respondWith(fetch(e.request).then(res=>{
-      const copy = res.clone(); caches.open(STATIC_CACHE).then(c=>c.put(e.request, copy)); return res;
-    }).catch(()=>caches.match(e.request).then(r=> r || caches.match('./offline.html'))));
+    e.respondWith((async ()=>{
+      const timeoutMs = 3000;
+      const cache = await caches.open(STATIC_CACHE);
+      const cached = await caches.match(e.request);
+      const preload = e.preloadResponse ? (await e.preloadResponse) : null;
+      const networkPromise = (async ()=>{
+        try{
+          const res = await fetch(e.request);
+          cache.put(e.request, res.clone()).catch(()=>{});
+          return res;
+        }catch(err){
+          if(cached) return cached;
+          throw err;
+        }
+      })();
+      // If we have a preloaded response, use it immediately
+      if(preload){ cache.put(e.request, preload.clone()).catch(()=>{}); return preload; }
+      // Race network with timeout, fallback to cache
+      const timer = new Promise((resolve)=> setTimeout(()=> resolve(cached || fetch(e.request).catch(()=>null)), timeoutMs));
+      const first = await Promise.race([networkPromise, timer]);
+      return first || cached || caches.match('./offline.html');
+    })());
     return;
   }
 

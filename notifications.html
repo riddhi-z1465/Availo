@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Availo — Notifications</title>
+  <meta name="theme-color" content="#0b0b0d" />
+  <link rel="icon" href="./assets/logo.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./styles.css" />
+  <!-- Firebase SDKs -->
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+  <style>
+    .page-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px
+    }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap
+    }
+
+    .filters select {
+      background: #0f1116;
+      border: 1px solid #23252b;
+      color: var(--white);
+      padding: 10px;
+      border-radius: 10px
+    }
+
+    .notif-sections {
+      display: grid;
+      gap: 10px
+    }
+
+    .group-title {
+      margin: 12px 0 4px;
+      color: #9aa3ad;
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: .06em
+    }
+
+    .notif-card {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      background: #ffffff;
+      color: #111;
+      border: 1px solid #e5e7eb;
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, .08);
+      animation: slideUpFade .25s ease both
+    }
+
+    body.theme-light .notif-card {
+      background: #FFFFFF;
+      border: 1px solid #E5E7EB;
+      color: #1A1A1A
+    }
+
+    .notif-card.unread {
+      background: linear-gradient(0deg, rgba(255, 215, 0, .08), rgba(255, 215, 0, .08)), #ffffff;
+      border-color: #f1e4a0
+    }
+
+    .n-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      background: #fff7cc;
+      color: #a17900;
+      border: 1px solid #f2e49a;
+      flex: 0 0 auto
+    }
+
+    .n-body {
+      flex: 1;
+      min-width: 0
+    }
+
+    .n-title {
+      font-weight: 700;
+      margin: 0 0 4px
+    }
+
+    .n-msg {
+      margin: 0;
+      color: #4b5563
+    }
+
+    .n-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #6b7280;
+      font-size: 12px;
+      margin-top: 6px
+    }
+
+    .n-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center
+    }
+
+    .n-btn {
+      background: transparent;
+      border: 1px solid #e5e7eb;
+      color: #374151;
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 12px;
+      cursor: pointer
+    }
+
+    .n-btn:hover {
+      border-color: var(--gold);
+      color: #111
+    }
+
+    .trash {
+      border: 0;
+      background: transparent;
+      color: #9aa3ad;
+      cursor: pointer
+    }
+
+    .trash:hover {
+      color: #ff5252
+    }
+
+    .fade-out {
+      opacity: 0 !important;
+      transform: translateY(6px) !important;
+      transition: opacity .2s ease, transform .2s ease
+    }
+
+    .empty {
+      color: var(--muted);
+      text-align: center;
+      padding: 28px 0
+    }
+
+    @media (max-width: 700px) {
+      .page-head {
+        flex-direction: column;
+        align-items: flex-start
+      }
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 16px;
+      background: #111318;
+      color: #f5f7fa;
+      border: 1px solid #23252b;
+      padding: 10px 14px;
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, .35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s ease, transform .2s ease;
+      z-index: 70
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, -6px)
+    }
+  </style>
+</head>
+
+<body class="theme-light">
+  <header class="navbar">
+    <div class="brand"><a href="./index.html" style="display:flex;align-items:center;gap:10px;color:inherit"><img
+          src="./assets/logo.svg" alt="Availo" /><span>Availo</span></a></div>
+    <nav class="role-switch" aria-label="Navigation">
+      <a class="btn-ghost btn" href="./find.html">Find Vehicle</a>
+      <a class="btn btn-gold" href="#">Notifications</a>
+    </nav>
+  </header>
+  <main class="section">
+    <div class="container">
+      <div class="page-head">
+        <div>
+          <h2 style="margin:0">Notifications</h2>
+          <p class="muted" style="margin:6px 0 0">Stay updated with your ride activity</p>
+        </div>
+        <div class="controls">
+          <div class="filters">
+            <select id="typeFilter" aria-label="Filter notifications">
+              <option value="all">All</option>
+              <option value="Booking Update">Booking</option>
+              <option value="Ride Completed">Ride</option>
+              <option value="Payment Successful">Payment</option>
+              <option value="System Alert">System</option>
+            </select>
+          </div>
+          <button id="markAll" class="btn btn-outline">Mark all as read</button>
+          <button id="clearAll" class="btn btn-ghost">Clear All</button>
+        </div>
+      </div>
+
+      <div id="sections" class="notif-sections"></div>
+      <div id="empty" class="empty" style="display:none">
+        <p style="margin:0 0 10px">You’re all caught up! 🎉 No new notifications.</p>
+      </div>
+    </div>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./js/notifications.js"></script>
+</body>
+
+</html>

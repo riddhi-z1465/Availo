@@ -228,3 +228,256 @@ export async function fetchOwnerVehicles(ownerId) {
     return [];
   }
 }
+
+// Notifications API
+// Firestore structure: notifications/{userId}/userNotifications/{doc}
+function userNotificationsRef(userId) {
+  if (!userId) throw new Error('Missing userId');
+  return db.collection('notifications').doc(userId).collection('userNotifications');
+}
+
+// Subscribe to a user's notifications in realtime (newest first)
+export function subscribeUserNotifications(userId, cb, onErr) {
+  if (!userId) throw new Error('Missing userId');
+  if (!firebaseEnabled) {
+    // Local dev: emit empty once and return noop
+    try { cb([]); } catch (_) { }
+    return () => {};
+  }
+  try {
+    return userNotificationsRef(userId)
+      .orderBy('timestamp', 'desc')
+      .onSnapshot(snap => {
+        const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        cb(list);
+      }, err => {
+        console.warn('[Availo] Notifications subscribe failed:', err?.code || err?.message);
+        if (onErr) onErr(err);
+      });
+  } catch (err) {
+    console.warn('[Availo] Notifications subscribe error:', err?.code || err?.message);
+    return () => {};
+  }
+}
+
+export async function markNotificationRead(userId, notifId) {
+  if (!userId || !notifId) throw new Error('Missing params');
+  if (!firebaseEnabled) return true;
+  try {
+    await userNotificationsRef(userId).doc(notifId).set({ isRead: true }, { merge: true });
+    return true;
+  } catch (err) {
+    console.warn('[Availo] markNotificationRead failed:', err?.code || err?.message);
+    return false;
+  }
+}
+
+export async function markAllNotificationsRead(userId) {
+  if (!userId) throw new Error('Missing userId');
+  if (!firebaseEnabled) return true;
+  try {
+    const batch = db.batch();
+    const snap = await userNotificationsRef(userId).where('isRead', '==', false).get();
+    snap.forEach(doc => batch.set(doc.ref, { isRead: true }, { merge: true }));
+    await batch.commit();
+    return true;
+  } catch (err) {
+    console.warn('[Availo] markAllNotificationsRead failed:', err?.code || err?.message);
+    return false;
+  }
+}
+
+export async function deleteNotification(userId, notifId) {
+  if (!userId || !notifId) throw new Error('Missing params');
+  if (!firebaseEnabled) return true;
+  try {
+    await userNotificationsRef(userId).doc(notifId).delete();
+    return true;
+  } catch (err) {
+    console.warn('[Availo] deleteNotification failed:', err?.code || err?.message);
+    return false;
+  }
+}
+
+export async function clearAllNotifications(userId) {
+  if (!userId) throw new Error('Missing userId');
+  if (!firebaseEnabled) return true;
+  try {
+    const batch = db.batch();
+    const snap = await userNotificationsRef(userId).get();
+    snap.forEach(doc => batch.delete(doc.ref));
+    await batch.commit();
+    return true;
+  } catch (err) {
+    console.warn('[Availo] clearAllNotifications failed:', err?.code || err?.message);
+    return false;
+  }
+}
+
+// ============================
+// Wallet & Payments
+// ============================
+function walletDocRef(userId) {
+  if (!userId) throw new Error('Missing userId');
+  return db.collection('users').doc(userId).collection('wallet').doc('wallet');
+}
+
+function transactionsColRef(userId) {
+  if (!userId) throw new Error('Missing userId');
+  return db.collection('users').doc(userId).collection('transactions');
+}
+
+let _localWallets = {};
+let _localTx = {};
+
+export async function getWallet(userId) {
+  if (!userId) throw new Error('Missing userId');
+  if (!firebaseEnabled) {
+    const w = _localWallets[userId] || { balance: 0 };
+    _localWallets[userId] = w;
+    return w;
+  }
+  try {
+    const ref = walletDocRef(userId);
+    const doc = await ref.get();
+    if (!doc.exists) {
+      await ref.set({ balance: 0 });
+      return { balance: 0 };
+    }
+    return { balance: Number(doc.data().balance || 0) };
+  } catch (err) {
+    console.warn('[Availo] getWallet failed:', err?.code || err?.message);
+    return { balance: 0 };
+  }
+}
+
+export function listenWallet(userId, cb) {
+  if (!userId) throw new Error('Missing userId');
+  if (!firebaseEnabled) {
+    try { cb(_localWallets[userId] || { balance: 0 }); } catch (_) {}
+    return () => {};
+  }
+  try {
+    return walletDocRef(userId).onSnapshot(doc => {
+      cb({ balance: Number((doc.data() || {}).balance || 0) });
+    }, err => console.warn('[Availo] listenWallet failed:', err?.code || err?.message));
+  } catch (err) {
+    console.warn('[Availo] listenWallet error:', err?.code || err?.message);
+    return () => {};
+  }
+}
+
+export async function addTransaction(userId, tx) {
+  if (!userId) throw new Error('Missing userId');
+  const payload = {
+    type: tx.type || 'Top-Up',
+    amount: Number(tx.amount || 0),
+    status: tx.status || 'Success',
+    description: tx.description || '',
+    timestamp: firebaseEnabled ? firebase.firestore.FieldValue.serverTimestamp() : new Date(),
+    meta: tx.meta || null,
+  };
+  if (!firebaseEnabled) {
+    const list = _localTx[userId] || [];
+    const id = 'tx-' + Math.random().toString(36).slice(2);
+    list.unshift({ id, ...payload, timestamp: new Date() });
+    _localTx[userId] = list;
+    return { id };
+  }
+  try {
+    const ref = await transactionsColRef(userId).add(payload);
+    return { id: ref.id };
+  } catch (err) {
+    console.warn('[Availo] addTransaction failed:', err?.code || err?.message);
+    return { id: null, ok: false, error: err?.code || err?.message };
+  }
+}
+
+export async function listTransactions(userId, limit = 10, startAfterDoc = null) {
+  if (!userId) throw new Error('Missing userId');
+  if (!firebaseEnabled) {
+    const list = (_localTx[userId] || []).slice();
+    return { items: list.slice(0, limit), next: null };
+  }
+  try {
+    let q = transactionsColRef(userId).orderBy('timestamp', 'desc').limit(limit);
+    if (startAfterDoc) q = q.startAfter(startAfterDoc);
+    const snap = await q.get();
+    const items = snap.docs.map(d => ({ id: d.id, _doc: d, ...d.data() }));
+    const next = snap.docs.length === limit ? snap.docs[snap.docs.length - 1] : null;
+    return { items, next };
+  } catch (err) {
+    console.warn('[Availo] listTransactions failed:', err?.code || err?.message);
+    return { items: [], next: null };
+  }
+}
+
+export async function topUpWallet(userId, amount, { description = 'Wallet Top-up', meta = null } = {}) {
+  amount = Number(amount || 0);
+  if (!userId) throw new Error('Missing userId');
+  if (!(amount > 0)) throw new Error('Invalid amount');
+  if (!firebaseEnabled) {
+    const w = _localWallets[userId] || { balance: 0 };
+    w.balance += amount;
+    _localWallets[userId] = w;
+    await addTransaction(userId, { type: 'Top-Up', amount, status: 'Success', description, meta });
+    return { ok: true, balance: w.balance };
+  }
+  try {
+    await db.runTransaction(async (trx) => {
+      const wref = walletDocRef(userId);
+      const wdoc = await trx.get(wref);
+      const cur = Number(wdoc.exists ? (wdoc.data().balance || 0) : 0);
+      trx.set(wref, { balance: cur + amount }, { merge: true });
+      const txref = transactionsColRef(userId).doc();
+      trx.set(txref, {
+        type: 'Top-Up', amount, status: 'Success', description, meta,
+        timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+      });
+    });
+    const w = await getWallet(userId);
+    return { ok: true, balance: w.balance };
+  } catch (err) {
+    const msg = err?.code || err?.message || 'unknown-error';
+    console.warn('[Availo] topUpWallet failed:', msg);
+    try { await addTransaction(userId, { type: 'Top-Up', amount, status: 'Failed', description }); } catch (_) {}
+    return { ok: false, error: msg };
+  }
+}
+
+export async function deductWallet(userId, amount, { description = 'Ride Payment', meta = null } = {}) {
+  amount = Number(amount || 0);
+  if (!userId) throw new Error('Missing userId');
+  if (!(amount > 0)) throw new Error('Invalid amount');
+  if (!firebaseEnabled) {
+    const w = _localWallets[userId] || { balance: 0 };
+    if (w.balance < amount) return { ok: false, error: 'Insufficient funds' };
+    w.balance -= amount;
+    _localWallets[userId] = w;
+    await addTransaction(userId, { type: 'Ride Payment', amount: -amount, status: 'Success', description, meta });
+    return { ok: true, balance: w.balance };
+  }
+  try {
+    let result = { ok: true };
+    await db.runTransaction(async (trx) => {
+      const wref = walletDocRef(userId);
+      const wdoc = await trx.get(wref);
+      const cur = Number(wdoc.exists ? (wdoc.data().balance || 0) : 0);
+      if (cur < amount) { result = { ok: false, error: 'Insufficient funds' }; return; }
+      trx.set(wref, { balance: cur - amount }, { merge: true });
+      const txref = transactionsColRef(userId).doc();
+      trx.set(txref, {
+        type: 'Ride Payment', amount: -amount, status: 'Success', description, meta,
+        timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+      });
+    });
+    if (!result.ok) return result;
+    const w = await getWallet(userId);
+    return { ok: true, balance: w.balance };
+  } catch (err) {
+    const msg = err?.code || err?.message || 'unknown-error';
+    console.warn('[Availo] deductWallet failed:', msg);
+    try { await addTransaction(userId, { type: 'Ride Payment', amount: -amount, status: 'Failed', description }); } catch (_) {}
+    return { ok: false, error: msg };
+  }
+}

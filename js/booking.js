@@ -113,6 +113,7 @@ const vehicleTag = document.getElementById('vehicleTag');
 
 // Seed inputs from query params (fallbacks provided)
 const params = new URLSearchParams(location.search);
+const bookingId = params.get('bookingId');
 const vehicleId = params.get('vehicleId') || 'v1';
 const vehicleName = params.get('vehicleName') || '';
 const vehicleType = params.get('vehicleType') || '';
@@ -223,3 +224,48 @@ detailsBtn.addEventListener('click', ()=>{
   toast('Ride Details opened');
   alert(lines.join('\n'));
 });
+
+// Deep-link tracking of an existing booking
+if (bookingId){
+  currentBookingId = bookingId;
+  confirmBtn.disabled = true;
+  confirmBtn.textContent = 'Booking Created';
+  detailsBtn.disabled = false; cancelBtn.disabled = false; trackBtn.disabled = false;
+  setLoading('Loading your booking…');
+  if (unsub) try{ unsub(); }catch(_){}
+  unsub = FB.subscribeBooking(currentBookingId, snap => {
+    try{
+      setStatusBadge(snap.status || 'pending');
+      // Populate driver info when confirmed
+      if (snap.status === 'confirmed'){
+        setSuccess('✅ Ride Confirmed! Your driver is on the way.');
+        driverCard.style.display = 'block';
+        const d = snap.driver || { name:'Rahul', vehicleNo:'MH01-AB-1234', phone:'+91-90000-00000' };
+        driverInfo.textContent = `${d.name} • ${d.vehicleNo} • ETA ${snap.etaMins || 7} mins`;
+      }
+      if (snap.status === 'completed'){
+        setSuccess('✔ Ride Completed');
+      }
+      if ((snap.status||'').toLowerCase().startsWith('cancel')){
+        setSuccess('✖ Ride Cancelled');
+      }
+      // Update labels
+      if (snap.vehicleName || snap.vehicleNumber){
+        const veh = `${snap.vehicleName || vehLabel}${snap.vehicleNumber ? ' — ' + snap.vehicleNumber : ''}`;
+        vehicleTag.textContent = `Vehicle: ${veh}`;
+      }
+      if (snap.pickup?.label){ pickupVal.textContent = snap.pickup.label; }
+      if (snap.dropoff?.label){ dropoffVal.textContent = snap.dropoff.label; }
+      if (typeof snap.fare !== 'undefined'){
+        currentFare = Number(snap.fare) || currentFare;
+        fareVal.textContent = `₹${currentFare}`;
+      }
+      // Redraw route from stored coordinates when available
+      if (snap.pickup?.lat && snap.pickup?.lng && snap.dropoff?.lat && snap.dropoff?.lng){
+        const p = [snap.pickup.lat, snap.pickup.lng];
+        const d = [snap.dropoff.lat, snap.dropoff.lng];
+        try{ drawRoute(p, d); }catch(_){ }
+      }
+    }catch(_){ }
+  });
+}

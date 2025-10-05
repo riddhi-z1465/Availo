@@ -1,5 +1,5 @@
 import { haversineKm, nearestVehicles, suggestAlternateSlot } from './dsa.js';
-import { firebaseEnabled, fetchVehicles, createBooking, subscribeVehicleUpdates, requestNotificationPermission, onAuthState, signOut } from './firebase.js';
+import { firebaseEnabled, fetchVehicles, createBooking, subscribeVehicleUpdates, requestNotificationPermission, onAuthState, signOut, subscribeUserNotifications } from './firebase.js';
 import { GOOGLE_MAPS_API_KEY, FORCE_LEAFLET } from './config.js';
 
 let map, markersLayer; // Leaflet vehicle markers
@@ -30,11 +30,14 @@ if (statsParallax) {
   window.addEventListener('scroll', onScroll2, { passive: true });
 }
 
-// Loading screen handling
-window.addEventListener('load', () => {
-  setTimeout(() => {
-    document.getElementById('loader')?.classList.add('hidden');
-  }, 900);
+// Loading screen handling: hide as soon as DOM is interactive
+document.addEventListener('DOMContentLoaded', () => {
+  const l = document.getElementById('loader');
+  if (!l) return;
+  // Soft fade after a short delay so first paint is smooth
+  setTimeout(() => { try { l.classList.add('hidden'); } catch(_){} }, 2000);
+  // Hard fallback to remove from layout in case transitions stall
+  setTimeout(() => { try { l.style.display = 'none'; } catch(_){} }, 2000);
 });
 
 // Footer year (guard if element not present)
@@ -55,9 +58,9 @@ function renderNavByRole() {
   const userMenu = [
     ['#home', 'Home'],
     ['./find.html', 'Find Vehicle'],
-    ['#bookings', 'My Bookings'],
-    ['#wallet', 'Payments / Wallet'],
-    ['#notifications', 'Notifications'],
+    ['./my-bookings.html', 'My Bookings'],
+    ['./wallet.html', 'Payments / Wallet'],
+    ['./notifications.html', 'Notifications'],
     ['./rewards.html', 'Rewards / Offers']
   ];
   // Owner menu
@@ -98,6 +101,22 @@ authBtn.addEventListener('click', async () => {
 });
 
 // Reflect auth state in navbar
+let notifUnsub = null;
+function ensureNotifBadge() {
+  const nav = document.getElementById('nav-links');
+  if (!nav) return null;
+  const link = Array.from(nav.querySelectorAll('a')).find(a => /notifications\.html/.test(a.getAttribute('href')));
+  if (!link) return null;
+  let b = link.querySelector('.notif-badge');
+  if (!b) {
+    b = document.createElement('span');
+    b.className = 'notif-badge';
+    b.style.cssText = 'display:none;margin-left:6px;background:#ff3b30;color:#fff;border-radius:10px;padding:0 6px;font-size:11px;font-weight:700;line-height:16px;min-width:16px;text-align:center;';
+    link.appendChild(b);
+  }
+  return b;
+}
+
 onAuthState(async (user) => {
   if (user) {
     currentUid = user.uid;
@@ -119,6 +138,18 @@ onAuthState(async (user) => {
     if (await requestNotificationPermission()) {
       console.log('[Availo] Notifications permitted');
     }
+    // Notifications badge subscription
+    try { if (notifUnsub) { notifUnsub(); notifUnsub = null; } } catch(_) {}
+    const badge = ensureNotifBadge();
+    try {
+      notifUnsub = subscribeUserNotifications(currentUid, (list) => {
+        const unread = list.filter(n => !n.isRead).length;
+        if (badge) {
+          if (unread > 0) { badge.style.display = 'inline-block'; badge.textContent = String(unread); }
+          else { badge.style.display = 'none'; badge.textContent = ''; }
+        }
+      });
+    } catch (_) { }
   } else {
     // Fallback to sign in
     authBtn.textContent = 'Sign In';
@@ -132,6 +163,12 @@ onAuthState(async (user) => {
       if (wrap) { wrap.style.display = 'none'; }
       if (menu) { menu.classList.remove('show'); menu.setAttribute('aria-hidden', 'true'); }
     } catch (_) { }
+    try { if (notifUnsub) { notifUnsub(); notifUnsub = null; } } catch(_) {}
+    // Hide badge if present
+    const nav = document.getElementById('nav-links');
+    const link = nav ? Array.from(nav.querySelectorAll('a')).find(a => /notifications\.html/.test(a.getAttribute('href'))) : null;
+    const b = link?.querySelector?.('.notif-badge');
+    if (b) { b.style.display = 'none'; b.textContent = ''; }
   }
 });
 

@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Availo — Wallet & Payments</title>
+  <meta name="theme-color" content="#0b0b0d" />
+  <link rel="icon" href="./assets/logo.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./styles.css" />
+  <!-- Firebase SDKs -->
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+  <!-- Razorpay Checkout (loads only on this page) -->
+  <script defer src="https://checkout.razorpay.com/v1/checkout.js"></script>
+  <style>
+    .wrap{max-width:1100px;margin:0 auto;padding:18px}
+    .wl-row{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}
+    @media (max-width: 900px){ .wl-row{grid-template-columns:1fr} }
+    .wallet-card{position:relative;overflow:hidden;border-radius:18px;padding:20px;background:linear-gradient(135deg, rgba(255,215,0,.08), rgba(255,255,255,.06));border:1px solid #23252b;box-shadow:0 12px 34px rgba(0,0,0,.35)}
+    .wallet-card .title{display:flex;align-items:center;gap:8px;margin:0 0 4px;color:#cfd3da}
+    .balance{font-size:40px;font-weight:800;letter-spacing:.02em}
+    .accent{color:var(--gold)}
+    .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+    .section-card{background:#0f1116;border:1px solid #23252b;border-radius:16px;padding:16px}
+    .tx-list{display:grid;gap:10px}
+    .tx{display:flex;align-items:center;justify-content:space-between;border:1px solid #23252b;background:#111318;border-radius:12px;padding:10px}
+    .tx .meta{color:#9aa3ad;font-size:12px}
+    .status-ok{color:#2ecc71;font-weight:700}
+    .status-bad{color:#ff8b8b;font-weight:700}
+    .pill{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:#0f1218;border:1px solid #2a2d36;color:#cbd5e1;white-space:nowrap;flex-shrink:0}
+    .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.5);z-index:10000}
+    .modal.show{display:flex}
+    .modal-card{width:100%;max-width:440px;background:#0f1116;border:1px solid #23252b;border-radius:14px;box-shadow:0 18px 44px rgba(0,0,0,.5);padding:16px}
+    .field{display:grid;gap:6px;margin:10px 0}
+    .field input, .field select{background:#0f1116;border:1px solid #23252b;color:#f5f7fa;padding:10px;border-radius:10px}
+    .toast{position:fixed;right:16px;top:16px;background:#141821;color:#f5f7fa;border:1px solid #2a2d36;padding:12px 14px;border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.4);opacity:0;transform:translateY(-10px);transition:all .25s ease;z-index:9999}
+    .toast.show{opacity:1;transform:translateY(0)}
+    .hint{color:#9aa3ad;font-size:12px}
+  </style>
+</head>
+<body>
+  <header class="navbar">
+    <div class="brand"><a href="./index.html" style="display:flex;align-items:center;gap:10px;color:inherit"><img src="./assets/logo.svg" alt="Availo"/><span>Availo</span></a></div>
+  </header>
+
+  <main class="wrap">
+    <div class="wl-row">
+      <section class="wallet-card">
+        <p class="title">Wallet Balance</p>
+        <div class="balance" id="walletBalance"><span class="accent">₹</span>0.00</div>
+        <div class="hint" id="rewardsHint">Rewards: <strong id="rewardsPts">0</strong> pts</div>
+        <div class="actions">
+          <button class="btn btn-gold" id="addMoneyBtn">Add Money</button>
+          <button class="btn btn-outline" id="withdrawBtn" title="Coming soon">Withdraw</button>
+        </div>
+      </section>
+
+      <aside class="section-card">
+        <h3 style="margin:0 0 8px">Spending & Quick Pay</h3>
+        <div class="field">
+          <label for="rideAmount">Pay for a ride (₹)</label>
+          <input id="rideAmount" type="number" min="1" step="1" placeholder="Enter fare amount" />
+        </div>
+        <div class="actions">
+          <button class="btn btn-gold" id="payRideBtn">Deduct from Wallet</button>
+          <button class="btn btn-ghost" id="convertRewardsBtn" title="Convert rewards to wallet">Convert Rewards</button>
+        </div>
+        <p class="hint">Note: In test/local mode, actions are simulated.</p>
+      </aside>
+    </div>
+
+    <section class="section-card" style="margin-top:16px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+        <h3 style="margin:0">Transaction History</h3>
+        <div class="pill" id="txCountPill">0 records</div>
+      </div>
+      <div id="txList" class="tx-list"></div>
+      <div style="display:flex;justify-content:center;margin-top:10px">
+        <button class="btn btn-ghost" id="loadMoreBtn" style="display:none">Load more</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Add Money Modal -->
+  <div class="modal" id="addMoneyModal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="addMoneyTitle">
+      <h3 id="addMoneyTitle" style="margin:0 0 8px">Add Money</h3>
+      <div class="field">
+        <label for="topupAmount">Amount (₹)</label>
+        <input id="topupAmount" type="number" min="1" step="1" placeholder="Enter amount e.g. 500" />
+      </div>
+      <div class="field">
+        <label for="paymentMethod">Payment Method</label>
+        <select id="paymentMethod">
+          <option value="upi">UPI</option>
+          <option value="card">Card</option>
+          <option value="netbanking">Net Banking</option>
+        </select>
+      </div>
+      <div class="actions">
+        <button class="btn btn-gold" id="confirmTopupBtn">Pay & Add</button>
+        <button class="btn btn-ghost" id="closeTopupBtn">Cancel</button>
+      </div>
+      <p class="hint" style="margin-top:6px">Payments run in Razorpay test/sandbox. Use test cards/UPI.</p>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">Toast</div>
+  <script type="module" src="./js/wallet.js"></script>
+</body>
+</html>
