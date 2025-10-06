@@ -11,6 +11,9 @@
       tailwind.config = {
         darkMode: 'class',
         theme: {
+          fontFamily: {
+            sans: ['Rubik', 'ui-sans-serif', 'system-ui']
+          },
           extend: {
             colors: {
               gold: '#D4AF37',
@@ -23,19 +26,15 @@
             }
           }
         }
-      }
+      };
     </script>
 
     <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
-    <style>
-      html, body { font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, 'Helvetica Neue', Arial, 'Noto Sans', 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', sans-serif; }
-    </style>
   </head>
-  <body class="h-full bg-gradient-to-b from-gray-50 to-white dark:from-bg dark:to-bg">
+{{ ... }}
     <div id="root" class="h-full"></div>
 
     <!-- React 18 + ReactDOM 18 UMD -->

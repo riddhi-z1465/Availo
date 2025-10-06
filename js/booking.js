@@ -1,58 +1,58 @@
 import * as FB from './firebase.js?v=2';
 
 // Simple toast
-function toast(msg){
+function toast(msg) {
   const t = document.getElementById('toast');
   t.textContent = msg; t.classList.add('show');
-  setTimeout(()=> t.classList.remove('show'), 2200);
+  setTimeout(() => t.classList.remove('show'), 2200);
 }
 
 // Map setup with Leaflet
 let map, pickupMarker, dropMarker, carMarker, routeLine, animRAF, routeCoords = [];
-function dotIcon(bg='#3b82f6', brd='#ffffff'){
+function dotIcon(bg = '#3b82f6', brd = '#ffffff') {
   return L.divIcon({
     className: '',
     html: `<div style="background:${bg};border:2px solid ${brd};width:18px;height:18px;border-radius:50%;box-shadow:0 0 0 2px rgba(0,0,0,.35)"></div>`,
-    iconSize: [20,20]
+    iconSize: [20, 20]
   });
 }
-async function initMap(pickup, dropoff){
-  map = L.map('map', { zoomControl:false });
+async function initMap(pickup, dropoff) {
+  map = L.map('map', { zoomControl: false });
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
-  pickupMarker = L.marker(pickup, { title:'Pickup', icon: dotIcon('#10b981','#ffffff') }).addTo(map);
-  dropMarker = L.marker(dropoff, { title:'Drop-off', icon: dotIcon('#ef4444','#ffffff') }).addTo(map);
+  pickupMarker = L.marker(pickup, { title: 'Pickup', icon: dotIcon('#10b981', '#ffffff') }).addTo(map);
+  dropMarker = L.marker(dropoff, { title: 'Drop-off', icon: dotIcon('#ef4444', '#ffffff') }).addTo(map);
   // Create initial placeholder line while routing loads
-  routeLine = L.polyline([pickup, dropoff], { color:'#1e90ff', weight:4, opacity:.35, dashArray:'4 6' }).addTo(map);
-  map.fitBounds(routeLine.getBounds(), { padding:[30,30] });
+  routeLine = L.polyline([pickup, dropoff], { color: '#1e90ff', weight: 4, opacity: .35, dashArray: '4 6' }).addTo(map);
+  map.fitBounds(routeLine.getBounds(), { padding: [30, 30] });
   // Do not add the car marker yet; only show after confirmation
   // Draw real route
   await drawRoute(pickup, dropoff);
 }
-async function drawRoute(pick, drop){
-  try{
+async function drawRoute(pick, drop) {
+  try {
     const base = 'https://router.project-osrm.org';
     const url = `${base}/route/v1/driving/${pick[1]},${pick[0]};${drop[1]},${drop[0]}?overview=full&geometries=geojson`;
     const r = await fetch(url);
     const j = await r.json();
-    if (j.code === 'Ok' && j.routes && j.routes[0]){
+    if (j.code === 'Ok' && j.routes && j.routes[0]) {
       const rt = j.routes[0];
       // Convert [lng,lat] to [lat,lng]
-      routeCoords = rt.geometry.coordinates.map(([lng,lat]) => [lat,lng]);
-      try { routeLine.remove(); } catch(_){ }
-      routeLine = L.polyline(routeCoords, { color:'#1e90ff', weight:4, opacity:.9 }).addTo(map);
-      map.fitBounds(routeLine.getBounds(), { padding:[30,30] });
+      routeCoords = rt.geometry.coordinates.map(([lng, lat]) => [lat, lng]);
+      try { routeLine.remove(); } catch (_) { }
+      routeLine = L.polyline(routeCoords, { color: '#1e90ff', weight: 4, opacity: .9 }).addTo(map);
+      map.fitBounds(routeLine.getBounds(), { padding: [30, 30] });
       // Update distance and ETA text and compute fare based on price/unit
-      try{
-        const kmNum = rt.distance/1000;
+      try {
+        const kmNum = rt.distance / 1000;
         const km = kmNum.toFixed(1);
-        const mins = Math.round(rt.duration/60);
+        const mins = Math.round(rt.duration / 60);
         // Sidebar distance
         const distanceVal = document.getElementById('distanceVal');
         if (distanceVal) distanceVal.textContent = `${km} km`;
         // Under-map route info
         const ri = document.getElementById('routeInfo');
         if (ri) ri.textContent = `Route: ${km} km • ~${mins} min`;
-        const distKm = rt.distance/1000; // number
+        const distKm = rt.distance / 1000; // number
         const durSec = rt.duration; // seconds
         let factor = 1;
         if (unit.includes('km')) factor = distKm;
@@ -62,19 +62,19 @@ async function drawRoute(pick, drop){
         currentFare = computed;
         const fv = document.getElementById('fareVal');
         if (fv) fv.textContent = `₹${computed}`;
-      }catch(_){ }
+      } catch (_) { }
     }
-  } catch(err){ console.warn('[Availo] route error', err); }
+  } catch (err) { console.warn('[Availo] route error', err); }
 }
-function animateToPickup(pickup){
-  if(!carMarker) {
-    carMarker = L.marker(pickup, { title:'Car', icon: dotIcon('#ff9900','#ffffff') }).addTo(map);
+function animateToPickup(pickup) {
+  if (!carMarker) {
+    carMarker = L.marker(pickup, { title: 'Car', icon: dotIcon('#ff9900', '#ffffff') }).addTo(map);
   }
-  if (routeCoords && routeCoords.length > 1){
+  if (routeCoords && routeCoords.length > 1) {
     // Animate along the computed route
     let i = 0;
-    function step(){
-      if (i >= routeCoords.length){ cancelAnimationFrame(animRAF); return; }
+    function step() {
+      if (i >= routeCoords.length) { cancelAnimationFrame(animRAF); return; }
       carMarker.setLatLng(routeCoords[i++]);
       animRAF = requestAnimationFrame(step);
     }
@@ -83,13 +83,13 @@ function animateToPickup(pickup){
   }
   // Fallback: animate straight line to pickup
   const speed = 0.00025; // degrees per frame approx
-  function step(){
+  function step() {
     const pos = carMarker.getLatLng();
-    const dLat = pickup[0]-pos.lat; const dLng = pickup[1]-pos.lng;
+    const dLat = pickup[0] - pos.lat; const dLng = pickup[1] - pos.lng;
     const dist = Math.hypot(dLat, dLng);
-    if (dist < 0.0002){ cancelAnimationFrame(animRAF); return; }
-    const nx = pos.lat + speed * (dLat/dist);
-    const ny = pos.lng + speed * (dLng/dist);
+    if (dist < 0.0002) { cancelAnimationFrame(animRAF); return; }
+    const nx = pos.lat + speed * (dLat / dist);
+    const ny = pos.lng + speed * (dLng / dist);
     carMarker.setLatLng([nx, ny]);
     animRAF = requestAnimationFrame(step);
   }
@@ -142,29 +142,29 @@ fareVal.textContent = currentFare ? `₹${currentFare}` : '—';
 
 initMap(pickup, dropoff);
 // Ensure Leaflet recalculates after layout
-setTimeout(()=>{ try{ map.invalidateSize(); }catch(_){} }, 100);
+setTimeout(() => { try { map.invalidateSize(); } catch (_) { } }, 100);
 
 let currentBookingId = null; let unsub = null;
-async function getUserId(){
-  try{
-    if (FB.firebaseEnabled && window.firebase?.auth){
+async function getUserId() {
+  try {
+    if (FB.firebaseEnabled && window.firebase?.auth) {
       const u = firebase.auth().currentUser;
       if (u) return u.uid;
       return await new Promise(resolve => {
-        const off = FB.onAuthState(user=>{ resolve(user?.uid || 'guest'); off && off(); });
+        const off = FB.onAuthState(user => { resolve(user?.uid || 'guest'); off && off(); });
       });
     }
-  }catch(_){ }
+  } catch (_) { }
   return 'guest';
 }
-function setStatusBadge(text){ statusVal.innerHTML = `<span class="pill">${text}</span>`; }
-function setLoading(text){ statusWrap.className='loading'; statusWrap.innerHTML = `<div class="spinner"></div><span>${text}</span>`; }
-function setSuccess(text){ statusWrap.className='success'; statusWrap.textContent = text; }
+function setStatusBadge(text) { statusVal.innerHTML = `<span class="pill">${text}</span>`; }
+function setLoading(text) { statusWrap.className = 'loading'; statusWrap.innerHTML = `<div class="spinner"></div><span>${text}</span>`; }
+function setSuccess(text) { statusWrap.className = 'success'; statusWrap.textContent = text; }
 
-confirmBtn.addEventListener('click', async ()=>{
+confirmBtn.addEventListener('click', async () => {
   confirmBtn.disabled = true; confirmBtn.textContent = 'Confirming…';
   setLoading('Confirming your ride…');
-  try{
+  try {
     const userId = await getUserId();
     // Create booking
     const booking = {
@@ -179,23 +179,23 @@ confirmBtn.addEventListener('click', async ()=>{
     const { id } = await FB.createBooking(booking);
     currentBookingId = id;
     // Mark vehicle unavailable
-    await FB.updateVehicle(vehicleId, { available:false, status: 'Booked' }).catch(()=>{});
+    await FB.updateVehicle(vehicleId, { available: false, status: 'Booked' }).catch(() => { });
     setLoading('Booking created. Waiting for driver assignment…');
     detailsBtn.disabled = false; cancelBtn.disabled = false; trackBtn.disabled = false;
     // Realtime updates
     if (unsub) unsub();
     unsub = FB.subscribeBooking(currentBookingId, snap => {
       setStatusBadge(snap.status || 'pending');
-      if (snap.status === 'confirmed'){
+      if (snap.status === 'confirmed') {
         setSuccess('✅ Ride Confirmed! Your driver is on the way.');
         driverCard.style.display = 'block';
-        const d = snap.driver || { name:'Rahul', vehicleNo:'MH01-AB-1234', phone:'+91-90000-00000' };
+        const d = snap.driver || { name: 'Rahul', vehicleNo: 'MH01-AB-1234', phone: '+91-90000-00000' };
         driverInfo.textContent = `${d.name} • ${d.vehicleNo} • ETA ${snap.etaMins || 7} mins`;
-        toast('Driver assigned. ETA ' + (snap.etaMins||7) + ' mins');
+        toast('Driver assigned. ETA ' + (snap.etaMins || 7) + ' mins');
         animateToPickup(pickup);
       }
     });
-  }catch(err){
+  } catch (err) {
     console.warn('[Availo] confirm failed', err);
     toast('Could not confirm. Try again.');
     confirmBtn.disabled = false; confirmBtn.textContent = 'Confirm Booking';
@@ -203,19 +203,19 @@ confirmBtn.addEventListener('click', async ()=>{
   }
 });
 
-cancelBtn.addEventListener('click', async ()=>{
-  if(!currentBookingId) return;
+cancelBtn.addEventListener('click', async () => {
+  if (!currentBookingId) return;
   await FB.cancelBooking(currentBookingId);
   setStatusBadge('canceled');
   toast('Ride canceled');
 });
 
-trackBtn.addEventListener('click', ()=>{
+trackBtn.addEventListener('click', () => {
   toast('Live tracking started');
   animateToPickup(pickup);
 });
 
-detailsBtn.addEventListener('click', ()=>{
+detailsBtn.addEventListener('click', () => {
   const lines = [
     `Pickup: ${pickupVal.textContent}`,
     `Drop-off: ${dropoffVal.textContent}`,
@@ -226,46 +226,46 @@ detailsBtn.addEventListener('click', ()=>{
 });
 
 // Deep-link tracking of an existing booking
-if (bookingId){
+if (bookingId) {
   currentBookingId = bookingId;
   confirmBtn.disabled = true;
   confirmBtn.textContent = 'Booking Created';
   detailsBtn.disabled = false; cancelBtn.disabled = false; trackBtn.disabled = false;
   setLoading('Loading your booking…');
-  if (unsub) try{ unsub(); }catch(_){}
+  if (unsub) try { unsub(); } catch (_) { }
   unsub = FB.subscribeBooking(currentBookingId, snap => {
-    try{
+    try {
       setStatusBadge(snap.status || 'pending');
       // Populate driver info when confirmed
-      if (snap.status === 'confirmed'){
+      if (snap.status === 'confirmed') {
         setSuccess('✅ Ride Confirmed! Your driver is on the way.');
         driverCard.style.display = 'block';
-        const d = snap.driver || { name:'Rahul', vehicleNo:'MH01-AB-1234', phone:'+91-90000-00000' };
+        const d = snap.driver || { name: 'Rahul', vehicleNo: 'MH01-AB-1234', phone: '+91-90000-00000' };
         driverInfo.textContent = `${d.name} • ${d.vehicleNo} • ETA ${snap.etaMins || 7} mins`;
       }
-      if (snap.status === 'completed'){
+      if (snap.status === 'completed') {
         setSuccess('✔ Ride Completed');
       }
-      if ((snap.status||'').toLowerCase().startsWith('cancel')){
+      if ((snap.status || '').toLowerCase().startsWith('cancel')) {
         setSuccess('✖ Ride Cancelled');
       }
       // Update labels
-      if (snap.vehicleName || snap.vehicleNumber){
+      if (snap.vehicleName || snap.vehicleNumber) {
         const veh = `${snap.vehicleName || vehLabel}${snap.vehicleNumber ? ' — ' + snap.vehicleNumber : ''}`;
         vehicleTag.textContent = `Vehicle: ${veh}`;
       }
-      if (snap.pickup?.label){ pickupVal.textContent = snap.pickup.label; }
-      if (snap.dropoff?.label){ dropoffVal.textContent = snap.dropoff.label; }
-      if (typeof snap.fare !== 'undefined'){
+      if (snap.pickup?.label) { pickupVal.textContent = snap.pickup.label; }
+      if (snap.dropoff?.label) { dropoffVal.textContent = snap.dropoff.label; }
+      if (typeof snap.fare !== 'undefined') {
         currentFare = Number(snap.fare) || currentFare;
         fareVal.textContent = `₹${currentFare}`;
       }
       // Redraw route from stored coordinates when available
-      if (snap.pickup?.lat && snap.pickup?.lng && snap.dropoff?.lat && snap.dropoff?.lng){
+      if (snap.pickup?.lat && snap.pickup?.lng && snap.dropoff?.lat && snap.dropoff?.lng) {
         const p = [snap.pickup.lat, snap.pickup.lng];
         const d = [snap.dropoff.lat, snap.dropoff.lng];
-        try{ drawRoute(p, d); }catch(_){ }
+        try { drawRoute(p, d); } catch (_) { }
       }
-    }catch(_){ }
+    } catch (_) { }
   });
 }

@@ -2,6 +2,11 @@
 // Appears every 15s, auto-hides after ~4.5s, only one visible
 
 (function(){
+  // Track first user interaction so we can use APIs that require activation (e.g., vibrate)
+  let userInteracted = false;
+  const markInteracted = () => { userInteracted = true; try{ window.removeEventListener('pointerdown', markInteracted); window.removeEventListener('keydown', markInteracted); }catch(_){} };
+  window.addEventListener('pointerdown', markInteracted, { once: true });
+  window.addEventListener('keydown', markInteracted, { once: true });
   const marketingNotifications = [
     { kind: "gift", title: "Festive Offer", message: "Get 20% off on your next ride! Use code AVAIL20." },
     { kind: "car", title: "Driver Nearby", message: "A vehicle is available near your location now!" },
@@ -53,7 +58,13 @@
     }
   }
 
-  function vibrate(){ try{ navigator.vibrate && navigator.vibrate(10); }catch(_){} }
+  function vibrate(){
+    try{
+      const ua = navigator.userActivation;
+      const allowed = !!(navigator.vibrate && (ua?.hasBeenActive || userInteracted));
+      if(allowed){ navigator.vibrate(10); }
+    }catch(_){}
+  }
   function beep(){ try{ const ctx = new (window.AudioContext||window.webkitAudioContext)(); const o=ctx.createOscillator(); const g=ctx.createGain(); o.connect(g); g.connect(ctx.destination); o.type='sine'; o.frequency.setValueAtTime(880, ctx.currentTime); g.gain.setValueAtTime(0.001, ctx.currentTime); g.gain.linearRampToValueAtTime(0.03, ctx.currentTime+0.01); o.start(); setTimeout(()=>{ g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime+0.2); o.stop(); ctx.close(); }, 180); }catch(_){} }
 
   function showNext(){

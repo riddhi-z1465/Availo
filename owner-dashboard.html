@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;500;600&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&display=swap"
     rel="stylesheet">
   <!-- Tailwind (CDN for quick prototyping) -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -30,8 +30,7 @@
             gold: '0 0 0 2px rgba(212,175,55,.25)'
           },
           fontFamily: {
-            inter: ['Inter', 'ui-sans-serif', 'system-ui'],
-            poppins: ['Poppins', 'Inter', 'ui-sans-serif']
+            rubik: ['Rubik', 'ui-sans-serif', 'system-ui']
           }
         }
       }
@@ -44,7 +43,7 @@
   <script defer src="https://www.gstatic.com/firebasejs/10.12.5/firebase-storage-compat.js"></script>
   <style>
     body {
-      font-family: Inter, ui-sans-serif, system-ui;
+      font-family: 'Rubik', ui-sans-serif, system-ui;
       background-color: #FFFFFF;
       color: #1A1A1A;
     }
@@ -366,19 +365,22 @@
       return 'Mumbai';
     }
     function badgeClass(status) {
-      if (status === 'Available') return 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30';
-      if (status === 'Booked') return 'bg-amber-500/20 text-amber-300 border-amber-500/30';
-      return 'bg-red-500/20 text-red-300 border-red-500/30';
+      if (status === 'Available') return 'bg-emerald-500/20 text-emerald-700 border-emerald-500/30';
+      if (status === 'Booked') return 'bg-red-500/20 text-red-700 border-red-500/30';
+      return 'bg-amber-500/20 text-amber-700 border-amber-500/30';
     }
     function createCard(v) {
       const div = document.createElement('div');
       div.className = 'rounded-xl overflow-hidden border border-neutral-200 bg-white hover:shadow-gold transition';
+      const isAvail = v.available !== false;
+      const statusText = isAvail ? 'Available' : 'Booked';
+      const badge = badgeClass(statusText);
       div.innerHTML = `
         <div class="h-40 w-full bg-cover bg-center" style="background-image:url('${v.img || ''}')"></div>
         <div class="p-4 space-y-2">
           <div class="flex items-center justify-between">
             <h3 class="font-medium">${v.name}</h3>
-            <span class="text-xs px-2 py-1 rounded-full border ${badgeClass(v.status)}">${v.status}</span>
+            <span class="text-xs px-2 py-1 rounded-full border ${badge}">${statusText}</span>
           </div>
           <div class="text-sm text-gray-700">₹${v.price}/hr • ${fmtLoc(v.location, v.locationLabel)}</div>
           <div class="flex gap-2 pt-2">
@@ -387,11 +389,32 @@
           </div>
         </div>`;
       div.querySelector('[data-edit]').addEventListener('click', () => openEdit(v));
-      div.querySelector('[data-toggle]').addEventListener('click', () => {
-        v.status = (v.status === 'Available') ? 'Booked' : 'Available';
-        const badge = div.querySelector('span');
-        badge.textContent = v.status;
-        badge.className = 'text-xs px-2 py-1 rounded-full border ' + badgeClass(v.status);
+      const toggleBtn = div.querySelector('[data-toggle]');
+      toggleBtn.addEventListener('click', async () => {
+        if (toggleBtn.disabled) return;
+        const badgeEl = div.querySelector('span');
+        const prevAvail = v.available !== false;
+        const nextAvail = !prevAvail;
+        const nextText = nextAvail ? 'Available' : 'Booked';
+        // Optimistic UI
+        toggleBtn.disabled = true;
+        toggleBtn.classList.add('opacity-70','cursor-not-allowed');
+        badgeEl.textContent = nextText;
+        badgeEl.className = 'text-xs px-2 py-1 rounded-full border ' + badgeClass(nextText);
+        try {
+          await FB.updateVehicle(v.id, { available: nextAvail, status: nextText });
+          v.available = nextAvail;
+          v.status = nextText;
+        } catch (err) {
+          // Revert UI on failure
+          const revertText = prevAvail ? 'Available' : 'Booked';
+          badgeEl.textContent = revertText;
+          badgeEl.className = 'text-xs px-2 py-1 rounded-full border ' + badgeClass(revertText);
+          console.warn('[Availo] Toggle availability failed', err);
+        } finally {
+          toggleBtn.disabled = false;
+          toggleBtn.classList.remove('opacity-70','cursor-not-allowed');
+        }
       });
       return div;
     }
@@ -466,6 +489,7 @@
     const cancelBtn = document.getElementById('cancelModal');
     const form = document.getElementById('vehicleForm');
     const submitBtn = form.querySelector('button[type="submit"]');
+    let isSubmitting = false;
     let editingId = null;
 
     function openModal() { modal.classList.remove('hidden'); modal.querySelector('#vModel').focus(); }
@@ -488,6 +512,13 @@
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (isSubmitting) return; // guard against double clicks
+      isSubmitting = true;
+      const prevText = submitBtn.textContent;
+      submitBtn.disabled = true;
+      submitBtn.classList.add('opacity-70','cursor-not-allowed');
+      submitBtn.textContent = (editingId ? 'Updating…' : 'Saving…');
+
       const name = form.querySelector('#vModel').value || 'New Vehicle';
       const type = form.querySelector('#vType').value;
       const price = Number(form.querySelector('#vPrice').value) || 0;
@@ -502,15 +533,15 @@
             const imgUrl = await FB.uploadVehicleImage(file, `vehicles/${ownerId}`);
             update.img = imgUrl;
           }
-          // Update backend when available
           await FB.updateVehicle(editingId, update);
-          // Update local list
           vehicles = vehicles.map(v => v.id === editingId ? { ...v, ...update } : v);
           renderGrid();
           closeModal();
           return;
         } catch (err) {
           console.warn('[Availo] Edit vehicle failed', err);
+        } finally {
+          submitBtn.disabled = false; submitBtn.classList.remove('opacity-70','cursor-not-allowed'); submitBtn.textContent = prevText; isSubmitting = false;
         }
       }
 
@@ -521,7 +552,6 @@
           if (file) { imgUrl = await FB.uploadVehicleImage(file, `vehicles/${ownerId}`); }
           const doc = {
             name, type, price,
-            // Persist coordinates so Find page can plot and compute distance
             location: { lat: 19.076, lng: 72.878 },
             locationLabel: 'Mumbai',
             status: 'Available',
@@ -538,6 +568,8 @@
           return;
         } catch (err) {
           console.warn('[Availo] Persist vehicle failed, falling back to local image', err);
+        } finally {
+          submitBtn.disabled = false; submitBtn.classList.remove('opacity-70','cursor-not-allowed'); submitBtn.textContent = prevText; isSubmitting = false;
         }
       }
 
@@ -556,13 +588,17 @@
         closeModal();
         form.reset();
       };
-      if (file) {
-        const reader = new FileReader();
-        reader.onload = () => buildAndInsert(reader.result);
-        reader.onerror = () => buildAndInsert(vehicles[0]?.img || '');
-        reader.readAsDataURL(file);
-      } else {
-        buildAndInsert(vehicles[0]?.img || '');
+      try {
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = () => buildAndInsert(reader.result);
+          reader.onerror = () => buildAndInsert(vehicles[0]?.img || '');
+          reader.readAsDataURL(file);
+        } else {
+          buildAndInsert(vehicles[0]?.img || '');
+        }
+      } finally {
+        submitBtn.disabled = false; submitBtn.classList.remove('opacity-70','cursor-not-allowed'); submitBtn.textContent = prevText; isSubmitting = false;
       }
     });
   </script>

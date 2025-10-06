@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#0b0b0d" />
   <link rel="icon" href="./assets/logo.svg" type="image/svg+xml" />
   <!-- Fonts -->
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <!-- Tailwind -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -16,7 +16,7 @@
       theme: {
         extend: {
           colors: { bg: '#0b0b0d', panel: '#111318', muted: '#9aa3ad', gold: '#E6C200', goldDark: '#C9AB00' },
-          fontFamily: { inter: ['Inter', 'ui-sans-serif', 'system-ui'] },
+          fontFamily: { rubik: ['Rubik', 'ui-sans-serif', 'system-ui'] },
           boxShadow: { gold: '0 0 0 2px rgba(230,194,0,.25)' }
         }
       }
@@ -32,7 +32,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <style>
     body {
-      font-family: Inter, ui-sans-serif, system-ui;
+      font-family: 'Rubik', ui-sans-serif, system-ui;
     }
 
     .gold-outline {
@@ -43,8 +43,11 @@
     .gold-outline:hover {
       background: rgba(212, 175, 55, .08);
     }
+
     /* Ensure modal mini map does not block button clicks below it */
-    #dMiniMap { pointer-events: none; }
+    #dMiniMap {
+      pointer-events: none;
+    }
   </style>
 </head>
 
@@ -96,7 +99,9 @@
               class="w-full text-left block px-3 py-2 text-sm text-red-600 hover:bg-red-50">Logout</button>
           </div>
         </div>
-        <button id="installBtn" class="px-3 py-1.5 rounded-md border border-amber-400 text-amber-600 text-sm transition bg-amber-50 hover:bg-amber-100">Install App</button>
+        <button id="installBtn"
+          class="px-3 py-1.5 rounded-md border border-amber-400 text-amber-600 text-sm transition bg-amber-50 hover:bg-amber-100">Install
+          App</button>
         <button class="md:hidden p-2 rounded hover:bg-slate-100" id="menuBtn" aria-label="Menu">
           <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
             class="h-5 w-5 text-slate-700">
@@ -129,8 +134,10 @@
             <input id="pickupInput"
               class="w-full bg-white border border-slate-300 rounded-md p-2 focus:outline-none focus:ring-1 focus:ring-blue-500"
               placeholder="Use GPS or type a place" />
-            <button id="clearPickup" class="px-2 rounded-md border border-neutral-800/70 hover:bg-white/5" title="Clear">✕</button>
-            <button id="useGps" class="px-2.5 whitespace-nowrap rounded-md border border-neutral-800/70 hover:bg-white/5">Use GPS</button>
+            <button id="clearPickup" class="px-2 rounded-md border border-neutral-800/70 hover:bg-white/5"
+              title="Clear">✕</button>
+            <button id="useGps"
+              class="px-2.5 whitespace-nowrap rounded-md border border-neutral-800/70 hover:bg-white/5">Use GPS</button>
           </div>
           <div id="pickupSuggest" class="hidden mt-1 text-sm rounded-md border border-slate-300 bg-white"></div>
         </div>
@@ -141,7 +148,8 @@
             <input id="dropInput"
               class="w-full bg-white border border-slate-300 rounded-md p-2 focus:outline-none focus:ring-1 focus:ring-blue-500"
               placeholder="type destination" />
-            <button id="clearDrop" class="px-2 rounded-md border border-neutral-800/70 hover:bg-white/5" title="Clear">✕</button>
+            <button id="clearDrop" class="px-2 rounded-md border border-neutral-800/70 hover:bg-white/5"
+              title="Clear">✕</button>
           </div>
           <div id="dropSuggest" class="hidden mt-1 text-sm rounded-md border border-slate-300 bg-white"></div>
         </div>
@@ -157,14 +165,16 @@
       <div class="grid lg:grid-cols-12 gap-3 items-end">
         <div class="lg:col-span-2">
           <label class="text-xs text-slate-700">Availability</label>
-          <select id="availInput" class="w-full mt-1 bg-white border border-slate-300 rounded-md p-2 focus:outline-none focus:ring-1 focus:ring-blue-500">
+          <select id="availInput"
+            class="w-full mt-1 bg-white border border-slate-300 rounded-md p-2 focus:outline-none focus:ring-1 focus:ring-blue-500">
             <option value="now">Now</option>
             <option value="later">Later</option>
           </select>
         </div>
         <div class="lg:col-span-2">
           <label class="text-xs text-slate-700">Type</label>
-          <select id="typeFilter" class="w-full mt-1 bg-white border border-slate-300 rounded-md p-2 focus:outline-none focus:ring-1 focus:ring-blue-500">
+          <select id="typeFilter"
+            class="w-full mt-1 bg-white border border-slate-300 rounded-md p-2 focus:outline-none focus:ring-1 focus:ring-blue-500">
             <option value="any">Any type</option>
             <option value="Car">Car</option>
             <option value="Bike">Bike</option>
@@ -174,7 +184,8 @@
         </div>
         <div class="lg:col-span-3">
           <label class="text-xs text-slate-700">Price (₹/hr)</label>
-          <input id="priceRange" type="range" min="50" max="500" step="10" value="250" class="accent-amber-400 w-full" />
+          <input id="priceRange" type="range" min="50" max="500" step="10" value="250"
+            class="accent-amber-400 w-full" />
           <span class="text-xs text-muted" id="priceVal">≤ ₹250</span>
         </div>
         <div class="lg:col-span-3">
@@ -184,7 +195,8 @@
         </div>
         <div class="lg:col-span-2">
           <label class="text-xs text-slate-700">Rating</label>
-          <select id="ratingFilter" class="w-full mt-1 bg-white border border-slate-300 rounded-md p-2 focus:outline-none focus:ring-1 focus:ring-blue-500">
+          <select id="ratingFilter"
+            class="w-full mt-1 bg-white border border-slate-300 rounded-md p-2 focus:outline-none focus:ring-1 focus:ring-blue-500">
             <option value="any">Any rating</option>
             <option value="4.5">4.5+</option>
             <option value="4.0">4.0+</option>
@@ -193,7 +205,8 @@
         </div>
         <div class="lg:col-span-12 flex items-center justify-end gap-3">
           <div id="routeInfo" class="text-xs text-slate-600 hidden"></div>
-          <button id="searchBtn" class="px-4 py-2 bg-gold hover:bg-goldDark text-black rounded-md font-medium transition">Search</button>
+          <button id="searchBtn"
+            class="px-4 py-2 bg-gold hover:bg-goldDark text-black rounded-md font-medium transition">Search</button>
         </div>
       </div>
     </div>
@@ -212,8 +225,7 @@
         <div class="text-sm text-muted" id="countTxt">0 results</div>
       </div>
       <div id="list" class="grid sm:grid-cols-2 gap-3"></div>
-      <div id="emptyState"
-        class="hidden rounded-xl border border-slate-200 bg-white p-6 text-center text-slate-600">
+      <div id="emptyState" class="hidden rounded-xl border border-slate-200 bg-white p-6 text-center text-slate-600">
         No vehicles nearby. Try changing filters.
       </div>
       <div id="reco" class="space-y-2">
@@ -253,7 +265,8 @@
           <div class="pt-2 flex gap-2">
             <button id="dConfirm" class="px-4 py-2 rounded-md bg-gold hover:bg-goldDark text-black font-medium">Confirm
               Booking</button>
-            <button id="dAlt" class="px-4 py-2 rounded-md border border-slate-200 hover:bg-slate-50">See alternate slots</button>
+            <button id="dAlt" class="px-4 py-2 rounded-md border border-slate-200 hover:bg-slate-50">See alternate
+              slots</button>
           </div>
         </div>
       </div>
@@ -329,7 +342,7 @@
     }
 
     // Generate 4 dummy vehicles positioned around the current center/pickup
-    function globalDummies(center){
+    function globalDummies(center) {
       const [lat, lng] = center;
       const offs = [
         [0.008, 0.008],
@@ -400,19 +413,18 @@
       rows.forEach(v => L.marker(v.loc, { icon: grayIcon(), zIndexOffset: 500 }).addTo(nearbyLayer).bindPopup(`<strong>${v.name}</strong><br/><em>Nearby</em> • ${v.type} • ₹${v.price}${v.unit}`));
     }
 
-    function renderRadius(centerLL, km){
-      try { if (radiusCircle) { radiusCircle.remove(); } } catch (_) {}
-      radiusCircle = L.circle(centerLL, { radius: km*1000, color: '#94a3b8', weight: 1, fillColor: '#cbd5e1', fillOpacity: 0.08 });
+    function renderRadius(centerLL, km) {
+      try { if (radiusCircle) { radiusCircle.remove(); } } catch (_) { }
+      radiusCircle = L.circle(centerLL, { radius: km * 1000, color: '#94a3b8', weight: 1, fillColor: '#cbd5e1', fillOpacity: 0.08 });
       radiusCircle.addTo(nearbyLayer);
     }
 
     function card(v) {
-      const available = v.available;
-      const status = available ? 'Available' : 'Booked';
+      // Always set available to true
+      const available = true;
+      const status = 'Available';
       // Higher contrast chip styles for visibility
-      const statusClass = available
-        ? 'bg-emerald-600 text-white border-emerald-700'
-        : 'bg-red-600 text-white border-red-700';
+      const statusClass = 'bg-emerald-600 text-white border-emerald-700';
       const el = document.createElement('div');
       el.className = 'rounded-xl overflow-hidden border border-slate-200 bg-white hover:shadow-md transition';
       el.innerHTML = `
@@ -588,93 +600,93 @@
     const NOM_BASE = 'https://nominatim.openstreetmap.org';
     const OSRM_BASE = 'https://router.project-osrm.org';
 
-    function debounce(fn, ms){ let t; return (...a)=>{ clearTimeout(t); t=setTimeout(()=>fn(...a), ms); }; }
+    function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
 
-    async function geocode(q){
-      const url = `${NOM_BASE}/search?format=json&q=${encodeURIComponent(q)}&addressdetails=1&limit=5`; 
-      const res = await fetch(url, { headers: { 'Accept-Language':'en' } });
-      if(!res.ok) return [];
+    async function geocode(q) {
+      const url = `${NOM_BASE}/search?format=json&q=${encodeURIComponent(q)}&addressdetails=1&limit=5`;
+      const res = await fetch(url, { headers: { 'Accept-Language': 'en' } });
+      if (!res.ok) return [];
       return res.json();
     }
-    async function reverseGeocode([lat,lng]){
+    async function reverseGeocode([lat, lng]) {
       const url = `${NOM_BASE}/reverse?format=json&lat=${lat}&lon=${lng}`;
-      try{ const r=await fetch(url); if(!r.ok) return null; const j=await r.json(); return j.display_name || null; }catch{ return null; }
+      try { const r = await fetch(url); if (!r.ok) return null; const j = await r.json(); return j.display_name || null; } catch { return null; }
     }
-    async function snapToRoad([lat,lng]){
-      try{
+    async function snapToRoad([lat, lng]) {
+      try {
         const url = `${OSRM_BASE}/nearest/v1/driving/${lng},${lat}?number=1`;
         const r = await fetch(url); const j = await r.json();
-        if(j.code==='Ok' && j.waypoints && j.waypoints[0]){
+        if (j.code === 'Ok' && j.waypoints && j.waypoints[0]) {
           const { location } = j.waypoints[0]; // [lng,lat]
           return [location[1], location[0]];
         }
-      }catch{}
-      return [lat,lng];
+      } catch { }
+      return [lat, lng];
     }
-    async function drawRoute(){
+    async function drawRoute() {
       routeLayer.clearLayers(); routeInfo.classList.add('hidden');
-      if(!(pickupCoords && dropCoords)) return;
-      try{
+      if (!(pickupCoords && dropCoords)) return;
+      try {
         const u = `${OSRM_BASE}/route/v1/driving/${pickupCoords[1]},${pickupCoords[0]};${dropCoords[1]},${dropCoords[0]}?overview=full&geometries=geojson`;
         const r = await fetch(u); const j = await r.json();
-        if(j.code==='Ok' && j.routes && j.routes[0]){
+        if (j.code === 'Ok' && j.routes && j.routes[0]) {
           const rt = j.routes[0];
           routeLayer.addData(rt.geometry);
-          const km = (rt.distance/1000).toFixed(1); const mins = Math.round(rt.duration/60);
+          const km = (rt.distance / 1000).toFixed(1); const mins = Math.round(rt.duration / 60);
           routeInfo.textContent = `Route: ${km} km • ~${mins} min`;
           routeInfo.classList.remove('hidden');
         }
-      }catch(err){ console.warn('[Availo] route error', err); }
+      } catch (err) { console.warn('[Availo] route error', err); }
     }
 
     // Suggestion dropdown rendering from Nominatim
-    const renderSuggest = (elBox, items, isPickup)=>{
-      elBox.innerHTML = items.map(it=>`<div class='px-2 py-1 hover:bg-white/5 cursor-pointer' data-lat='${it.lat}' data-lng='${it.lon}'>${it.display_name}</div>`).join('');
-      elBox.classList.toggle('hidden', items.length===0);
-      Array.from(elBox.children).forEach(ch=> ch.addEventListener('click', async ()=>{
+    const renderSuggest = (elBox, items, isPickup) => {
+      elBox.innerHTML = items.map(it => `<div class='px-2 py-1 hover:bg-white/5 cursor-pointer' data-lat='${it.lat}' data-lng='${it.lon}'>${it.display_name}</div>`).join('');
+      elBox.classList.toggle('hidden', items.length === 0);
+      Array.from(elBox.children).forEach(ch => ch.addEventListener('click', async () => {
         const lat = parseFloat(ch.dataset.lat), lng = parseFloat(ch.dataset.lng);
-        const snapped = await snapToRoad([lat,lng]);
-        if(isPickup){ pickupCoords = snapped; pickupInput.value = ch.textContent; setPickupMarker(); map.setView(pickupCoords, 13); }
+        const snapped = await snapToRoad([lat, lng]);
+        if (isPickup) { pickupCoords = snapped; pickupInput.value = ch.textContent; setPickupMarker(); map.setView(pickupCoords, 13); }
         else { dropCoords = snapped; dropInput.value = ch.textContent; setDropMarker(); }
         elBox.classList.add('hidden'); applyFilters();
       }));
     };
-    const debPickup = debounce(async (val)=>{ if(!val){ pickupBox.classList.add('hidden'); return; } try{ const r=await geocode(val); renderSuggest(pickupBox,r,true);}catch{} }, 300);
-    const debDrop = debounce(async (val)=>{ if(!val){ dropBox.classList.add('hidden'); return; } try{ const r=await geocode(val); renderSuggest(dropBox,r,false);}catch{} }, 300);
-    pickupInput.addEventListener('input', e=> debPickup(e.target.value));
-    dropInput.addEventListener('input', e=> debDrop(e.target.value));
+    const debPickup = debounce(async (val) => { if (!val) { pickupBox.classList.add('hidden'); return; } try { const r = await geocode(val); renderSuggest(pickupBox, r, true); } catch { } }, 300);
+    const debDrop = debounce(async (val) => { if (!val) { dropBox.classList.add('hidden'); return; } try { const r = await geocode(val); renderSuggest(dropBox, r, false); } catch { } }, 300);
+    pickupInput.addEventListener('input', e => debPickup(e.target.value));
+    dropInput.addEventListener('input', e => debDrop(e.target.value));
 
     // Markers (draggable)
-    function setPickupMarker(){
-      try{ if(pickupMarker){ pickupMarker.remove(); } }catch{}
-      if(!pickupCoords) return;
-      pickupMarker = L.marker(pickupCoords, { draggable:true }).addTo(markersLayer).bindTooltip('Pickup');
-      pickupMarker.on('dragend', async (ev)=>{ const ll = ev.target.getLatLng(); pickupCoords = await snapToRoad([ll.lat, ll.lng]); pickupMarker.setLatLng(pickupCoords); const name = await reverseGeocode(pickupCoords); if(name) pickupInput.value = name; applyFilters(); });
+    function setPickupMarker() {
+      try { if (pickupMarker) { pickupMarker.remove(); } } catch { }
+      if (!pickupCoords) return;
+      pickupMarker = L.marker(pickupCoords, { draggable: true }).addTo(markersLayer).bindTooltip('Pickup');
+      pickupMarker.on('dragend', async (ev) => { const ll = ev.target.getLatLng(); pickupCoords = await snapToRoad([ll.lat, ll.lng]); pickupMarker.setLatLng(pickupCoords); const name = await reverseGeocode(pickupCoords); if (name) pickupInput.value = name; applyFilters(); });
     }
-    function setDropMarker(){
-      try{ if(dropMarker){ dropMarker.remove(); } }catch{}
-      if(!dropCoords) return;
-      dropMarker = L.marker(dropCoords, { draggable:true }).addTo(markersLayer).bindTooltip('Drop-off');
-      dropMarker.on('dragend', async (ev)=>{ const ll = ev.target.getLatLng(); dropCoords = await snapToRoad([ll.lat, ll.lng]); dropMarker.setLatLng(dropCoords); const name = await reverseGeocode(dropCoords); if(name) dropInput.value = name; drawRoute(); });
+    function setDropMarker() {
+      try { if (dropMarker) { dropMarker.remove(); } } catch { }
+      if (!dropCoords) return;
+      dropMarker = L.marker(dropCoords, { draggable: true }).addTo(markersLayer).bindTooltip('Drop-off');
+      dropMarker.on('dragend', async (ev) => { const ll = ev.target.getLatLng(); dropCoords = await snapToRoad([ll.lat, ll.lng]); dropMarker.setLatLng(dropCoords); const name = await reverseGeocode(dropCoords); if (name) dropInput.value = name; drawRoute(); });
     }
 
     // GPS for pickup
-    document.getElementById('useGps').addEventListener('click', ()=>{
-      if(!navigator.geolocation){ alert('Geolocation not supported'); return; }
+    document.getElementById('useGps').addEventListener('click', () => {
+      if (!navigator.geolocation) { alert('Geolocation not supported'); return; }
       navigator.geolocation.getCurrentPosition(async pos => {
         const raw = [pos.coords.latitude, pos.coords.longitude];
         pickupCoords = await snapToRoad(raw);
         const name = await reverseGeocode(pickupCoords);
-        if(name) pickupInput.value = name; else pickupInput.value = 'Your location';
+        if (name) pickupInput.value = name; else pickupInput.value = 'Your location';
         setPickupMarker();
         map.setView(pickupCoords, 13);
         applyFilters();
-      }, ()=> alert('Could not get location'));
+      }, () => alert('Could not get location'));
     });
 
     // Clear buttons
-    clearPickup.addEventListener('click', ()=>{ pickupCoords=null; pickupInput.value=''; pickupBox.classList.add('hidden'); try{ pickupMarker && pickupMarker.remove(); }catch{} applyFilters(); });
-    clearDrop.addEventListener('click', ()=>{ dropCoords=null; dropInput.value=''; dropBox.classList.add('hidden'); try{ dropMarker && dropMarker.remove(); }catch{} drawRoute(); });
+    clearPickup.addEventListener('click', () => { pickupCoords = null; pickupInput.value = ''; pickupBox.classList.add('hidden'); try { pickupMarker && pickupMarker.remove(); } catch { } applyFilters(); });
+    clearDrop.addEventListener('click', () => { dropCoords = null; dropInput.value = ''; dropBox.classList.add('hidden'); try { dropMarker && dropMarker.remove(); } catch { } drawRoute(); });
 
     document.getElementById('searchBtn').addEventListener('click', applyFilters);
 

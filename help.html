@@ -10,23 +10,23 @@
     <script>
       tailwind.config = {
         theme: {
+          fontFamily: {
+            sans: ['Rubik', 'ui-sans-serif', 'system-ui']
+          },
           extend: {
             colors: { gold:'#D4AF37', goldDark:'#B7962F', panel:'#111318' },
             boxShadow: { soft:'0 10px 25px rgba(0,0,0,0.08)' }
           }
         }
-      }
+      };
     </script>
 
     <!-- Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
-    <style>
-      html, body { font-family: 'Inter', system-ui, -apple-system, Segoe UI, Roboto, 'Helvetica Neue', Arial, 'Noto Sans', 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', sans-serif; }
-    </style>
 
+{{ ... }}
     <!-- Firebase SDKs (Compat) -->
     <script defer src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
     <script defer src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>

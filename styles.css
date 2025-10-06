@@ -14,7 +14,7 @@
 html,body{height:100%}
 body{
   margin:0;
-  font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+  font-family: 'Rubik', system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
   background:var(--black);
   color:var(--white);
   overflow-x:hidden; /* prevent right-side blank space from accidental overflows */
@@ -153,7 +153,7 @@ img{display:block;max-width:100%}
 .muted{color:var(--muted)}
 
 /* Stats */
-.stats{background:#e9ecef;}
+.stats{background:linear-gradient(7deg,rgba(233, 236, 239, 1) 0%, rgba(222, 224, 222, 1) 50%, rgba(255, 255, 240, 1) 100%);}
 .stats-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
 .stats-illustration{position:relative;z-index:0}
 .stats-content{position:relative;z-index:2;color:#111}
@@ -272,7 +272,7 @@ img{display:block;max-width:100%}
 .services-head .underline{display:inline-block;width:56px;height:3px;background:var(--gold);border-radius:999px}
 .services-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:18px}
 .service{display:flex;flex-direction:column;align-items:center;gap:8px}
-.service .tile{position:relative;width:132px;height:100px;border-radius:16px;background:#f5f5f6;border:1px solid #23252b; box-shadow: 0 4px 8px 0 rgba(0, 0, 0, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19);;display:grid;place-items:center;transition:transform .15s ease, box-shadow .2s ease, border-color .2s ease}
+.service .tile{position:relative;width:132px;height:100px;border-radius:16px;background:#f5f5f6;border:1px solid #23252b; box-shadow: 0 4px 4px 0 rgba(0, 0, 0, 0.2), 0 6px 4px 0 rgba(0, 0, 0, 0.19);;display:grid;place-items:center;transition:transform .15s ease, box-shadow .2s ease, border-color .2s ease}
 .service .tile::before{content:"";position:absolute;inset:auto;left:50%;top:50%;transform:translate(-50%,-50%);width:96px;height:72px;border-radius:14px;background:#f8fafc;box-shadow:0 6px 14px rgba(0,0,0,.10);}
 .service .tile svg{width:44px;height:44px;stroke:#cfd3da;transition:stroke .2s ease, filter .2s ease, transform .2s ease}
 .service .tile svg .accent{fill:#1f2026;transition:fill .2s ease}
