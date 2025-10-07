@@ -1,76 +1,235 @@
-# Availo - Vehicle Sharing Platform
+# 🚗 Availo — Vehicle Sharing Platform
 
-![Availo Logo](./assets/logo.svg)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![GitHub stars](https://img.shields.io/github/stars/riddhi-z1465/Availo?style=social)](https://github.com/riddhi-z1465/Availo/stargazers)
 
-Availo is a modern vehicle sharing platform that connects vehicle owners with people looking for affordable and convenient transportation options. Whether you need a car, bike, or scooter, Availo makes it easy to find the perfect ride when you need it.
+A premium vehicle sharing platform featuring a sleek dark theme with black/gold palette. Availo connects vehicle owners with users looking for convenient transportation options including cars, bikes, and scooters.
 
-## Features
+## ✨ Features
 
-- 🚗 **Multi-Vehicle Support**: Rent cars, bikes, and scooters from a single platform
-- 📍 **Real-time Availability**: See available vehicles near you on an interactive map
-- 💳 **Seamless Booking**: Easy and secure booking process with transparent pricing
-- 🔒 **Verified Users**: All users and vehicles go through a verification process
-- 🌟 **Ratings & Reviews**: Make informed decisions with user ratings and reviews
-- 📱 **Progressive Web App**: Works offline and can be installed on your device
-- 🔔 **Real-time Notifications**: Stay updated on your bookings and vehicle status
+- 🚗 **Multi-Vehicle Support**: Rent various vehicle types from a single platform
+- 🗺️ **Interactive Map**: Real-time vehicle locations with Leaflet.js
+- 🔄 **Realtime Updates**: Live vehicle availability and status
+- 🎨 **Premium UI**: Dark theme with responsive design
+- 👥 **Role-based Access**: Separate interfaces for users and vehicle owners
+- 📱 **PWA Support**: Installable on devices with offline capabilities
+- 🔔 **Push Notifications**: Stay updated on bookings and vehicle status
+- 💳 **Secure Payments**: Integrated payment processing
+- 📊 **Owner Dashboard**: Manage vehicles and track earnings
 
-## Getting Started
-
-### Prerequisites
-
-- Modern web browser (Chrome, Firefox, Safari, Edge)
-- Internet connection (for initial setup and real-time features)
-- Firebase project (for authentication and database)
-
-### Installation
+## 🚀 Quick Start
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com/yourusername/availo.git
-   cd availo
+   git clone https://github.com/riddhi-z1465/Availo.git
+   cd Availo
    ```
 
-2. Set up Firebase:
-   - Create a new Firebase project at [Firebase Console](https://console.firebase.google.com/)
-   - Add a web app to your Firebase project
-   - Copy the Firebase configuration object
-   - Update the Firebase configuration in `js/firebase-config.js`
+2. Serve the application:
+   - Using Python's built-in server:
+     ```bash
+     python -m http.server 8000
+     ```
+   - Or with VS Code Live Server extension
+   - Or any other static file server
 
-3. Host the application:
-   - The app can be hosted on any static web hosting service (Firebase Hosting, Netlify, Vercel, etc.)
-   - For local development, you can use a simple HTTP server like `http-server` or `live-server`
+3. Open `http://localhost:8000` in your browser
 
-## Usage
+4. The app runs with mock data by default. For full functionality, set up Firebase (see below).
 
-1. **Browse Vehicles**: View available vehicles on the map or in a list
-2. **Filter & Search**: Filter by vehicle type, price, or location
-3. **Book a Ride**: Select your desired vehicle and time slot
-4. **Unlock & Ride**: Use the app to unlock your vehicle
-5. **End Ride**: Park the vehicle and end your ride in the app
+## 📁 Project Structure
 
-## Technologies Used
+```
+availo/
+├── assets/               # Static assets
+│   └── logo.svg          # Application logo
+├── js/
+│   ├── app.js           # Main application logic
+│   ├── auth.js          # Authentication handlers
+│   ├── booking.js       # Booking functionality
+│   ├── dsa.js           # Data structures and algorithms
+│   └── firebase.js      # Firebase configuration and services
+├── index.html           # Main entry point
+├── styles.css           # Global styles and theme
+├── manifest.json        # PWA configuration
+└── sw.js               # Service Worker for PWA
+```
 
-- **Frontend**: HTML5, CSS3, JavaScript (ES6+)
-- **Maps**: Leaflet.js
-- **Authentication & Database**: Firebase (Authentication, Firestore)
-- **Progressive Web App**: Service Workers, Web App Manifest
-- **UI/UX**: Custom CSS with responsive design
+### Key Files
 
-## Contributing
+- `index.html` - Main application layout and structure
+- `styles.css` - Global styles and theming
+- `js/app.js` - Core application logic and UI interactions
+- `js/dsa.js` - Data structures and algorithms (Haversine, PriorityQueue, etc.)
+- `js/firebase.js` - Firebase services and configuration
+- `sw.js` - Service Worker for offline capabilities and push notifications
 
-We welcome contributions! Please read our [Contributing Guidelines](CONTRIBUTING.md) to get started.
+## 🔥 Firebase Setup
 
-## License
+1. **Create a Firebase Project**
+   - Go to [Firebase Console](https://console.firebase.google.com/)
+   - Click "Add project" and follow the setup wizard
+
+2. **Enable Authentication**
+   - In the left sidebar, go to Authentication
+   - Set up sign-in methods (Email/Password recommended)
+
+3. **Set Up Firestore Database**
+   - In the sidebar, go to Firestore Database
+   - Click "Create database" in production mode
+   - Set your security rules (start with test mode for development)
+
+4. **Required Collections**
+   - `Users`: Store user data (uid, role, wallet, etc.)
+   - `Vehicles`: Vehicle information and availability
+   - `Bookings`: All booking records
+
+5. **Configure Firebase in Your App**
+   - In Project Settings, register a new web app
+   - Copy the configuration object
+   - Update `js/firebase.js` with your config:
+   
+   ```javascript
+   const firebaseConfig = {
+     apiKey: "YOUR_API_KEY",
+     authDomain: "YOUR_AUTH_DOMAIN",
+     projectId: "YOUR_PROJECT_ID",
+     storageBucket: "YOUR_STORAGE_BUCKET",
+     messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
+     appId: "YOUR_APP_ID"
+   };
+   ```
+
+6. **(Optional) Enable Cloud Messaging**
+   - In the sidebar, go to Cloud Messaging
+   - Follow the setup wizard for web push notifications
+
+### Example Firestore Documents
+
+Vehicles:
+```json
+{
+  "type": "car",
+  "price": 150,
+  "available": true,
+  "nextAvailableMins": 0,
+  "location": {"lat": 19.075983, "lng": 72.877655},
+  "title": "City Hatch"
+}
+```
+
+Bookings:
+```json
+{
+  "userId": "<uid>",
+  "vehicleId": "v1",
+  "when": "2025-09-30T07:00:00.000Z",
+  "price": 150,
+  "status": "confirmed"
+}
+```
+
+## 🗺️ Map Integration
+
+- **Default**: OpenStreetMap with Leaflet.js (no API key required)
+- **Alternative Providers**: 
+  - Google Maps
+  - Mapbox
+  - Other Leaflet-compatible tile providers
+
+To switch providers, update the tile layer in `js/app.js`:
+
+```javascript
+// Example for Google Maps
+L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+  maxZoom: 19,
+  attribution: '© Google Maps'
+}).addTo(map);
+```
+
+## 👥 User Roles
+
+### Regular User
+- Browse available vehicles
+- Book rides
+- View booking history
+- Manage profile and payments
+
+### Vehicle Owner
+- All user features
+- Add/remove vehicles
+- View and manage bookings
+- Track earnings
+- Manage vehicle availability
+
+## 🎨 Theming
+
+### Color Palette
+- **Background**: Dark theme with black/grey gradients
+- **Primary Accent**: Gold (#FFD700)
+- **Text**: White/Grey for readability
+- **Status Colors**:
+  - Success: Green
+  - Warning: Amber
+  - Error: Red
+  - Info: Blue
+
+### Typography
+- **Primary Font**: System UI, sans-serif
+- **Headings**: Bold, with gold accents
+- **Body Text**: Light grey for better readability
+
+## 🔔 Notifications
+
+### Push Notifications
+- Real-time booking updates
+- Ride reminders
+- Promotional offers (opt-in)
+- System announcements
+
+### Service Worker
+- Offline-first approach
+- Asset caching for better performance
+- Background sync for offline actions
+- Push notification handling
+
+To enable push notifications:
+1. Set up Firebase Cloud Messaging
+2. Request notification permissions
+3. Handle incoming messages in `sw.js`
+
+## 🚀 Deployment
+
+### Static Hosting Options
+- **Firebase Hosting** (Recommended)
+- Netlify
+- Vercel
+- GitHub Pages
+- Any static file server
+
+### Deployment Steps
+1. Build your project (if using a build tool)
+2. Configure your hosting provider
+3. Set up custom domain (optional)
+4. Enable HTTPS
+5. Test all functionality
+
+### PWA Requirements
+- Serve `sw.js` and `manifest.json` from the root
+- Configure proper caching headers
+- Test offline functionality
+
+## 📝 License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
-## Support
+## 🙌 Contributing
 
-For support, please open an issue in the GitHub repository or contact us at support@availo.app
+Contributions are welcome! Please read our [Contributing Guidelines](CONTRIBUTING.md) to get started.
 
-## Screenshots
+## 📬 Support
 
-*(Screenshots will be added here)*
+For support, please [open an issue](https://github.com/riddhi-z1465/Availo/issues) or contact us at support@availo.app
 
 ---
 
