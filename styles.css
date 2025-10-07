@@ -362,7 +362,7 @@ img{display:block;max-width:100%}
 }
 
 /* Testimonials */
-.testimonials{background:#f5f5f5;position:relative}
+.testimonials{background:linear-gradient(7deg,rgba(225, 230, 230, 1) 0%, rgb(234, 238, 237) 50%, rgb(249, 249, 231) 100%);position:relative}
 .t-head{text-align:center;margin:0 0 18px}
 .t-head h2{margin:0 0 6px;color:#111}
 .t-head p{color:#333}
