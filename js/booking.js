@@ -16,6 +16,34 @@ function dotIcon(bg = '#3b82f6', brd = '#ffffff') {
     iconSize: [20, 20]
   });
 }
+
+function carIcon() {
+  return L.divIcon({
+    className: 'car-marker',
+    html: `<div style="
+      background: linear-gradient(135deg, #ff9900, #ff7700);
+      border: 2px solid #ffffff;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      box-shadow: 0 0 0 3px rgba(0,0,0,.35), 0 2px 8px rgba(0,0,0,.3);
+      position: relative;
+    ">
+      <div style="
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 8px;
+        height: 8px;
+        background: #ffffff;
+        border-radius: 50%;
+      "></div>
+    </div>`,
+    iconSize: [24, 24],
+    iconAnchor: [12, 12]
+  });
+}
 async function initMap(pickup, dropoff) {
   map = L.map('map', { zoomControl: false });
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(map);
@@ -68,32 +96,63 @@ async function drawRoute(pick, drop) {
 }
 function animateToPickup(pickup) {
   if (!carMarker) {
-    carMarker = L.marker(pickup, { title: 'Car', icon: dotIcon('#ff9900', '#ffffff') }).addTo(map);
+    // Start car from a location near the pickup (simulating driver's current location)
+    const startLat = pickup[0] + 0.02; // Start 2km north of pickup
+    const startLng = pickup[1] + 0.015; // Start 1.5km east of pickup
+    carMarker = L.marker([startLat, startLng], {
+      title: 'Vehicle approaching',
+      icon: carIcon()
+    }).addTo(map);
+
+    // Add a label showing the vehicle is approaching
+    carMarker.bindPopup('Vehicle approaching pickup location');
   }
-  if (routeCoords && routeCoords.length > 1) {
-    // Animate along the computed route
-    let i = 0;
-    function step() {
-      if (i >= routeCoords.length) { cancelAnimationFrame(animRAF); return; }
-      carMarker.setLatLng(routeCoords[i++]);
-      animRAF = requestAnimationFrame(step);
+
+  // Animate along a curved path towards pickup
+  const startPos = carMarker.getLatLng();
+  const speed = 0.00008; // degrees per frame (slower for more realistic movement)
+  let progress = 0;
+  const totalSteps = 200; // More steps for smoother animation
+
+  function animateStep() {
+    progress += 1 / totalSteps;
+
+    if (progress >= 1) {
+      // Animation complete - vehicle has arrived
+      carMarker.setLatLng(pickup);
+      carMarker.bindPopup('Vehicle arrived at pickup');
+      toast('Vehicle has arrived at pickup location');
+      return;
     }
-    animRAF = requestAnimationFrame(step);
-    return;
+
+    // Calculate curved path (ease-in-out animation)
+    const easeProgress = easeInOutCubic(progress);
+
+    // Move towards pickup location
+    const currentLat = startPos.lat + (pickup[0] - startPos.lat) * easeProgress;
+    const currentLng = startPos.lng + (pickup[1] - startPos.lng) * easeProgress;
+
+    carMarker.setLatLng([currentLat, currentLng]);
+
+    // Update popup to show progress
+    const distance = Math.sqrt(
+      Math.pow(pickup[0] - currentLat, 2) +
+      Math.pow(pickup[1] - currentLng, 2)
+    ) * 111; // Rough km conversion
+
+    const eta = Math.max(1, Math.round(distance * 3)); // Estimate 3 minutes per km
+    carMarker.bindPopup(`Vehicle approaching • ETA: ${eta} min`);
+
+    animRAF = requestAnimationFrame(animateStep);
   }
-  // Fallback: animate straight line to pickup
-  const speed = 0.00025; // degrees per frame approx
-  function step() {
-    const pos = carMarker.getLatLng();
-    const dLat = pickup[0] - pos.lat; const dLng = pickup[1] - pos.lng;
-    const dist = Math.hypot(dLat, dLng);
-    if (dist < 0.0002) { cancelAnimationFrame(animRAF); return; }
-    const nx = pos.lat + speed * (dLat / dist);
-    const ny = pos.lng + speed * (dLng / dist);
-    carMarker.setLatLng([nx, ny]);
-    animRAF = requestAnimationFrame(step);
-  }
-  animRAF = requestAnimationFrame(step);
+
+  // Start animation
+  animRAF = requestAnimationFrame(animateStep);
+}
+
+// Easing function for smooth animation
+function easeInOutCubic(t) {
+  return t < 0.5 ? 4 * t * t * t : (t - 1) * (2 * t - 2) * (2 * t - 2) + 1;
 }
 
 // UI refs
@@ -110,6 +169,8 @@ const dropoffVal = document.getElementById('dropoffVal');
 const distanceVal = document.getElementById('distanceVal');
 const fareVal = document.getElementById('fareVal');
 const vehicleTag = document.getElementById('vehicleTag');
+const countdownTimer = document.getElementById('countdownTimer');
+const countdownValue = document.getElementById('countdownValue');
 
 // Seed inputs from query params (fallbacks provided)
 const params = new URLSearchParams(location.search);
@@ -182,12 +243,64 @@ confirmBtn.addEventListener('click', async () => {
     await FB.updateVehicle(vehicleId, { available: false, status: 'Booked' }).catch(() => { });
     setLoading('Booking created. Waiting for driver assignment…');
     detailsBtn.disabled = false; cancelBtn.disabled = false; trackBtn.disabled = false;
-    // Realtime updates
+
+    // Start countdown timer
+    let countdown = 15;
+    countdownTimer.style.display = 'block';
+    countdownValue.textContent = countdown;
+
+    const countdownInterval = setInterval(() => {
+      countdown--;
+      countdownValue.textContent = countdown;
+
+      if (countdown <= 0) {
+        clearInterval(countdownInterval);
+        countdownTimer.style.display = 'none';
+      }
+    }, 1000);
+
+    // Auto-confirm booking after 15 seconds
+    const autoConfirmTimeout = setTimeout(async () => {
+      clearInterval(countdownInterval); // Stop countdown
+      countdownTimer.style.display = 'none';
+
+      try {
+        // Update booking status to confirmed
+        await FB.updateBookingStatus(currentBookingId, {
+          status: 'confirmed',
+          driver: { name: 'Rahul', vehicleNo: 'MH01-AB-1234', phone: '+91-90000-00000' },
+          etaMins: 7
+        });
+
+        // Update UI to show confirmation
+        setSuccess('[✓] Ride Confirmed! Your driver is on the way.');
+        driverCard.style.display = 'block';
+        if (driverInfo) {
+          driverInfo.textContent = `Rahul • MH01-AB-1234 • ETA 7 mins`;
+        }
+        toast('Driver assigned. ETA 7 mins');
+        animateToPickup(pickup);
+      } catch (err) {
+        console.warn('[Availo] Auto-confirmation failed:', err);
+      }
+    }, 15000); // 15 seconds
+
+    // Realtime updates (backup to auto-confirmation)
     if (unsub) unsub();
     unsub = FB.subscribeBooking(currentBookingId, snap => {
+      // Clear auto-confirmation timers if booking status changes (including retry timers)
+      if (snap.status !== 'pending') {
+        if (typeof countdownInterval !== 'undefined') clearInterval(countdownInterval);
+        if (typeof autoConfirmTimeout !== 'undefined') clearTimeout(autoConfirmTimeout);
+        if (typeof retryCountdownInterval !== 'undefined') clearInterval(retryCountdownInterval);
+        if (typeof retryAutoConfirmTimeout !== 'undefined') clearTimeout(retryAutoConfirmTimeout);
+        if (typeof animRAF !== 'undefined') cancelAnimationFrame(animRAF);
+        countdownTimer.style.display = 'none';
+      }
+
       setStatusBadge(snap.status || 'pending');
       if (snap.status === 'confirmed') {
-        setSuccess('✅ Ride Confirmed! Your driver is on the way.');
+        setSuccess('[✓] Ride Confirmed! Your driver is on the way.');
         driverCard.style.display = 'block';
         const d = snap.driver || { name: 'Rahul', vehicleNo: 'MH01-AB-1234', phone: '+91-90000-00000' };
         driverInfo.textContent = `${d.name} • ${d.vehicleNo} • ETA ${snap.etaMins || 7} mins`;
@@ -197,14 +310,99 @@ confirmBtn.addEventListener('click', async () => {
     });
   } catch (err) {
     console.warn('[Availo] confirm failed', err);
-    toast('Could not confirm. Try again.');
-    confirmBtn.disabled = false; confirmBtn.textContent = 'Confirm Booking';
-    setStatusBadge('error');
+    toast('Could not confirm. Trying again...');
+
+    // Don't disable the button immediately - let auto-confirmation handle it
+    // confirmBtn.disabled = false; confirmBtn.textContent = 'Confirm Booking';
+    setStatusBadge('retrying');
+
+    // Retry booking creation after a short delay
+    setTimeout(async () => {
+      try {
+        const userId = await getUserId();
+        const booking = {
+          userId, vehicleId,
+          pickup: { lat: pickup[0], lng: pickup[1], label: pickupLabel },
+          dropoff: { lat: dropoff[0], lng: dropoff[1], label: dropLabel },
+          fare: Number(currentFare || passedFare || price || 0),
+          time: new Date().toISOString(),
+          status: 'pending',
+          meta: { unit, basePrice: price }
+        };
+        const { id } = await FB.createBooking(booking);
+        currentBookingId = id;
+
+        // Mark vehicle unavailable
+        await FB.updateVehicle(vehicleId, { available: false, status: 'Booked' }).catch(() => { });
+
+        toast('Booking successful! Waiting for confirmation...');
+        setStatusBadge('confirmed');
+
+        // Set up auto-confirmation for the retry case
+        const retryCountdown = 15;
+        countdownTimer.style.display = 'block';
+        countdownValue.textContent = retryCountdown;
+
+        const retryCountdownInterval = setInterval(() => {
+          const currentCount = parseInt(countdownValue.textContent) - 1;
+          countdownValue.textContent = currentCount;
+
+          if (currentCount <= 0) {
+            clearInterval(retryCountdownInterval);
+            countdownTimer.style.display = 'none';
+          }
+        }, 1000);
+
+        const retryAutoConfirmTimeout = setTimeout(async () => {
+          clearInterval(retryCountdownInterval);
+          countdownTimer.style.display = 'none';
+
+          try {
+            await FB.updateBookingStatus(currentBookingId, {
+              status: 'confirmed',
+              driver: { name: 'Rahul', vehicleNo: 'MH01-AB-1234', phone: '+91-90000-00000' },
+              etaMins: 7
+            });
+
+            setSuccess('[✓] Ride Confirmed! Your driver is on the way.');
+            driverCard.style.display = 'block';
+            if (driverInfo) {
+              driverInfo.textContent = `Rahul • MH01-AB-1234 • ETA 7 mins`;
+            }
+            toast('Driver assigned. ETA 7 mins');
+            animateToPickup(pickup);
+          } catch (err) {
+            console.warn('[Availo] Retry auto-confirmation failed:', err);
+          }
+        }, retryCountdown * 1000);
+      } catch (retryErr) {
+        console.warn('[Availo] retry failed', retryErr);
+        toast('Booking unavailable. Please try again later.');
+        confirmBtn.disabled = false;
+        confirmBtn.textContent = 'Confirm Booking';
+        setStatusBadge('error');
+      }
+    }, 3000); // Retry after 3 seconds
   }
 });
 
 cancelBtn.addEventListener('click', async () => {
   if (!currentBookingId) return;
+
+  // Clear any pending auto-confirmation timers (including retry timers)
+  if (typeof countdownInterval !== 'undefined') clearInterval(countdownInterval);
+  if (typeof autoConfirmTimeout !== 'undefined') clearTimeout(autoConfirmTimeout);
+  if (typeof retryCountdownInterval !== 'undefined') clearInterval(retryCountdownInterval);
+  if (typeof retryAutoConfirmTimeout !== 'undefined') clearTimeout(retryAutoConfirmTimeout);
+  if (typeof animRAF !== 'undefined') cancelAnimationFrame(animRAF);
+  countdownTimer.style.display = 'none';
+
+  // Reset car marker
+  if (carMarker) {
+    carMarker.remove();
+    carMarker = null;
+  }
+
   await FB.cancelBooking(currentBookingId);
   setStatusBadge('canceled');
   toast('Ride canceled');
@@ -213,6 +411,14 @@ cancelBtn.addEventListener('click', async () => {
 trackBtn.addEventListener('click', () => {
   toast('Live tracking started');
   animateToPickup(pickup);
+
+  // Add a pulsing effect to the car marker to show it's being tracked
+  if (carMarker) {
+    carMarker.setOpacity(0.7);
+    setInterval(() => {
+      carMarker.setOpacity(carMarker.getOpacity() === 0.7 ? 1 : 0.7);
+    }, 1000);
+  }
 });
 
 detailsBtn.addEventListener('click', () => {
@@ -236,18 +442,61 @@ if (bookingId) {
   unsub = FB.subscribeBooking(currentBookingId, snap => {
     try {
       setStatusBadge(snap.status || 'pending');
+
+      // Show countdown for pending bookings
+      if ((snap.status || 'pending') === 'pending') {
+        countdownTimer.style.display = 'block';
+        let countdown = 15;
+        countdownValue.textContent = countdown;
+
+        const interval = setInterval(() => {
+          countdown--;
+          countdownValue.textContent = countdown;
+
+          if (countdown <= 0) {
+            clearInterval(interval);
+            countdownTimer.style.display = 'none';
+          }
+        }, 1000);
+
+        // Auto-confirm after 15 seconds
+        setTimeout(async () => {
+          clearInterval(interval);
+          countdownTimer.style.display = 'none';
+
+          try {
+            await FB.updateBookingStatus(currentBookingId, {
+              status: 'confirmed',
+              driver: { name: 'Rahul', vehicleNo: 'MH01-AB-1234', phone: '+91-90000-00000' },
+              etaMins: 7
+            });
+          } catch (err) {
+            console.warn('[Availo] Deep-link auto-confirmation failed:', err);
+          }
+        }, 15000);
+      }
+
+      // Clear timers if booking status changes (including retry timers)
+      if (snap.status !== 'pending') {
+        if (typeof interval !== 'undefined') clearInterval(interval);
+        if (typeof retryCountdownInterval !== 'undefined') clearInterval(retryCountdownInterval);
+        if (typeof retryAutoConfirmTimeout !== 'undefined') clearTimeout(retryAutoConfirmTimeout);
+        if (typeof animRAF !== 'undefined') cancelAnimationFrame(animRAF);
+        countdownTimer.style.display = 'none';
+      }
+
       // Populate driver info when confirmed
       if (snap.status === 'confirmed') {
-        setSuccess('✅ Ride Confirmed! Your driver is on the way.');
+        setSuccess('[✓] Ride Confirmed! Your driver is on the way.');
         driverCard.style.display = 'block';
         const d = snap.driver || { name: 'Rahul', vehicleNo: 'MH01-AB-1234', phone: '+91-90000-00000' };
         driverInfo.textContent = `${d.name} • ${d.vehicleNo} • ETA ${snap.etaMins || 7} mins`;
       }
       if (snap.status === 'completed') {
-        setSuccess('✔ Ride Completed');
+        setSuccess('[✓] Ride Completed');
       }
       if ((snap.status || '').toLowerCase().startsWith('cancel')) {
-        setSuccess('✖ Ride Cancelled');
+        setSuccess('[✗] Ride Cancelled');
       }
       // Update labels
       if (snap.vehicleName || snap.vehicleNumber) {

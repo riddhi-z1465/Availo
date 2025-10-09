@@ -1,13 +1,18 @@
 // Firebase integration layer
-// Fill firebaseConfig with your keys in README instructions.
+// For deployment: Update firebaseConfig with your production Firebase project settings
 
 export let firebaseEnabled = false;
 export let app, auth, db, storage, messaging;
 
+// Detect if running on GitHub Pages or localhost
+const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+const isGitHubPages = window.location.hostname.endsWith('.github.io');
+
+// Firebase configuration - UPDATE THESE VALUES for your deployed project
 const firebaseConfig = {
-  // TODO: fill with your Firebase project's config
+  // Replace with your Firebase project configuration
   apiKey: "AIzaSyDQi3tayHmWN2cqDUXkYvcKvyRQ805bYLA",
-  authDomain: "availo-27f82.firebaseapp.com",
+  authDomain: isLocalhost ? "availo-27f82.firebaseapp.com" : "your-project-id.firebaseapp.com",
   databaseURL: "https://availo-27f82-default-rtdb.firebaseio.com",
   projectId: "availo-27f82",
   storageBucket: "availo-27f82.firebasestorage.app",
@@ -16,49 +21,121 @@ const firebaseConfig = {
   measurementId: "G-JKKJL711T9"
 };
 
+// Override auth domain for GitHub Pages deployment
+if (isGitHubPages) {
+  // Extract username from GitHub Pages URL (e.g., "username.github.io")
+  const githubUsername = window.location.hostname.split('.')[0];
+  firebaseConfig.authDomain = `${firebaseConfig.projectId}.firebaseapp.com`;
+}
+
 try {
-  if (window.firebase && Object.keys(firebaseConfig).length) {
+  if (window.firebase && Object.keys(firebaseConfig).length > 0) {
     app = firebase.initializeApp(firebaseConfig);
     auth = firebase.auth();
     db = firebase.firestore();
+
+    // Configure auth domain for different environments
+    if (isGitHubPages) {
+      // For GitHub Pages, we need to handle auth differently
+      auth.useDeviceLanguage();
+    }
+
     try { messaging = firebase.messaging(); } catch (_) { }
     try { storage = firebase.storage(); } catch (_) { }
+
     firebaseEnabled = true;
-    console.info('[Availo] Firebase initialized');
+    console.info('[Availo] Firebase initialized for environment:', isLocalhost ? 'localhost' : 'production');
   } else {
-    console.warn('[Availo] Firebase disabled: missing config');
+    console.warn('[Availo] Firebase disabled: missing or invalid config');
   }
 } catch (err) {
-  console.warn('[Availo] Firebase not available', err);
+  console.warn('[Availo] Firebase initialization failed:', err.message);
+  console.warn('[Availo] Running in offline mode');
 }
 
-// Auth helpers
+// Auth helpers with deployment compatibility
 export async function signInAnonymously() {
   if (!firebaseEnabled) return { user: { uid: 'local-dev' } };
   try {
     return await auth.signInAnonymously();
   } catch (err) {
-    // Anonymous sign-in not enabled => admin-restricted-operation
-    console.warn('[Availo] Sign-in failed:', err?.code || err?.message);
+    // Anonymous sign-in not enabled or blocked in production
+    console.warn('[Availo] Anonymous sign-in failed:', err?.code || err?.message);
+    if (isGitHubPages) {
+      console.warn('[Availo] Anonymous auth may not work on GitHub Pages. Using guest mode.');
+      return { user: { uid: 'guest' } };
+    }
     return { user: { uid: 'guest' } };
   }
 }
 
-// Email/Password
+// Email/Password authentication with better error handling
 export async function signInWithEmail(email, password) {
   if (!firebaseEnabled) throw new Error('Firebase disabled');
-  return auth.signInWithEmailAndPassword(email, password);
-}
-export async function signUpWithEmail(email, password) {
-  if (!firebaseEnabled) throw new Error('Firebase disabled');
-  return auth.createUserWithEmailAndPassword(email, password);
+  try {
+    return await auth.signInWithEmailAndPassword(email, password);
+  } catch (err) {
+    console.warn('[Availo] Email sign-in error:', err?.code || err?.message);
+
+    // Handle deployment-specific errors
+    if (isGitHubPages && err.code === 'auth/operation-not-allowed') {
+      throw new Error('Email/password sign-in is disabled. Please use Google sign-in or contact support.');
+    }
+
+    throw err;
+  }
 }
 
-// Google
+export async function signUpWithEmail(email, password) {
+  if (!firebaseEnabled) throw new Error('Firebase disabled');
+  try {
+    return await auth.createUserWithEmailAndPassword(email, password);
+  } catch (err) {
+    console.warn('[Availo] Email sign-up error:', err?.code || err?.message);
+
+    // Handle deployment-specific errors
+    if (isGitHubPages && err.code === 'auth/operation-not-allowed') {
+      throw new Error('Email sign-up is disabled. Please use Google sign-in or contact support.');
+    }
+
+    throw err;
+  }
+}
+
+// Google sign-in with popup fallback for deployment
 export async function signInWithGoogle() {
   if (!firebaseEnabled) throw new Error('Firebase disabled');
-  const provider = new firebase.auth.GoogleAuthProvider();
-  return auth.signInWithPopup(provider);
+
+  try {
+    const provider = new firebase.auth.GoogleAuthProvider();
+    provider.addScope('email');
+    provider.addScope('profile');
+
+    // For GitHub Pages, try popup first, then redirect
+    if (isGitHubPages) {
+      try {
+        return await auth.signInWithPopup(provider);
+      } catch (popupErr) {
+        console.warn('[Availo] Popup sign-in failed, trying redirect:', popupErr.message);
+        return await auth.signInWithRedirect(provider);
+      }
+    } else {
+      return await auth.signInWithPopup(provider);
+    }
+  } catch (err) {
+    console.warn('[Availo] Google sign-in error:', err?.code || err?.message);
+
+    // Handle deployment-specific errors
+    if (isGitHubPages) {
+      if (err.code === 'auth/popup-blocked') {
+        throw new Error('Popup was blocked. Please allow popups for this site and try again.');
+      } else if (err.code === 'auth/popup-closed-by-user') {
+        throw new Error('Sign-in was cancelled. Please try again.');
+      }
+    }
+
+    throw err;
+  }
 }
 
 // Sign out
@@ -242,7 +319,7 @@ export function subscribeUserNotifications(userId, cb, onErr) {
   if (!firebaseEnabled) {
     // Local dev: emit empty once and return noop
     try { cb([]); } catch (_) { }
-    return () => {};
+    return () => { };
   }
   try {
     return userNotificationsRef(userId)
@@ -256,7 +333,7 @@ export function subscribeUserNotifications(userId, cb, onErr) {
       });
   } catch (err) {
     console.warn('[Availo] Notifications subscribe error:', err?.code || err?.message);
-    return () => {};
+    return () => { };
   }
 }
 
@@ -354,8 +431,8 @@ export async function getWallet(userId) {
 export function listenWallet(userId, cb) {
   if (!userId) throw new Error('Missing userId');
   if (!firebaseEnabled) {
-    try { cb(_localWallets[userId] || { balance: 0 }); } catch (_) {}
-    return () => {};
+    try { cb(_localWallets[userId] || { balance: 0 }); } catch (_) { }
+    return () => { };
   }
   try {
     return walletDocRef(userId).onSnapshot(doc => {
@@ -363,7 +440,7 @@ export function listenWallet(userId, cb) {
     }, err => console.warn('[Availo] listenWallet failed:', err?.code || err?.message));
   } catch (err) {
     console.warn('[Availo] listenWallet error:', err?.code || err?.message);
-    return () => {};
+    return () => { };
   }
 }
 
@@ -440,7 +517,7 @@ export async function topUpWallet(userId, amount, { description = 'Wallet Top-up
   } catch (err) {
     const msg = err?.code || err?.message || 'unknown-error';
     console.warn('[Availo] topUpWallet failed:', msg);
-    try { await addTransaction(userId, { type: 'Top-Up', amount, status: 'Failed', description }); } catch (_) {}
+    try { await addTransaction(userId, { type: 'Top-Up', amount, status: 'Failed', description }); } catch (_) { }
     return { ok: false, error: msg };
   }
 }
@@ -477,7 +554,7 @@ export async function deductWallet(userId, amount, { description = 'Ride Payment
   } catch (err) {
     const msg = err?.code || err?.message || 'unknown-error';
     console.warn('[Availo] deductWallet failed:', msg);
-    try { await addTransaction(userId, { type: 'Ride Payment', amount: -amount, status: 'Failed', description }); } catch (_) {}
+    try { await addTransaction(userId, { type: 'Ride Payment', amount: -amount, status: 'Failed', description }); } catch (_) { }
     return { ok: false, error: msg };
   }
 }

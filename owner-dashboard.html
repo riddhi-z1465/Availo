@@ -10,9 +10,7 @@
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&display=swap"
-    rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <!-- Tailwind (CDN for quick prototyping) -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -398,7 +396,7 @@
         const nextText = nextAvail ? 'Available' : 'Booked';
         // Optimistic UI
         toggleBtn.disabled = true;
-        toggleBtn.classList.add('opacity-70','cursor-not-allowed');
+        toggleBtn.classList.add('opacity-70', 'cursor-not-allowed');
         badgeEl.textContent = nextText;
         badgeEl.className = 'text-xs px-2 py-1 rounded-full border ' + badgeClass(nextText);
         try {
@@ -413,7 +411,7 @@
           console.warn('[Availo] Toggle availability failed', err);
         } finally {
           toggleBtn.disabled = false;
-          toggleBtn.classList.remove('opacity-70','cursor-not-allowed');
+          toggleBtn.classList.remove('opacity-70', 'cursor-not-allowed');
         }
       });
       return div;
@@ -516,7 +514,7 @@
       isSubmitting = true;
       const prevText = submitBtn.textContent;
       submitBtn.disabled = true;
-      submitBtn.classList.add('opacity-70','cursor-not-allowed');
+      submitBtn.classList.add('opacity-70', 'cursor-not-allowed');
       submitBtn.textContent = (editingId ? 'Updating…' : 'Saving…');
 
       const name = form.querySelector('#vModel').value || 'New Vehicle';
@@ -541,7 +539,7 @@
         } catch (err) {
           console.warn('[Availo] Edit vehicle failed', err);
         } finally {
-          submitBtn.disabled = false; submitBtn.classList.remove('opacity-70','cursor-not-allowed'); submitBtn.textContent = prevText; isSubmitting = false;
+          submitBtn.disabled = false; submitBtn.classList.remove('opacity-70', 'cursor-not-allowed'); submitBtn.textContent = prevText; isSubmitting = false;
         }
       }
 
@@ -569,7 +567,7 @@
         } catch (err) {
           console.warn('[Availo] Persist vehicle failed, falling back to local image', err);
         } finally {
-          submitBtn.disabled = false; submitBtn.classList.remove('opacity-70','cursor-not-allowed'); submitBtn.textContent = prevText; isSubmitting = false;
+          submitBtn.disabled = false; submitBtn.classList.remove('opacity-70', 'cursor-not-allowed'); submitBtn.textContent = prevText; isSubmitting = false;
         }
       }
 
@@ -598,7 +596,7 @@
           buildAndInsert(vehicles[0]?.img || '');
         }
       } finally {
-        submitBtn.disabled = false; submitBtn.classList.remove('opacity-70','cursor-not-allowed'); submitBtn.textContent = prevText; isSubmitting = false;
+        submitBtn.disabled = false; submitBtn.classList.remove('opacity-70', 'cursor-not-allowed'); submitBtn.textContent = prevText; isSubmitting = false;
       }
     });
   </script>
